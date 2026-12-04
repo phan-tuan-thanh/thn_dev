@@ -372,9 +372,10 @@
       const cy = (rect.height || 500) / 2;
       const byId = new Map(nodes.map(n => [n.id, n]));
 
-      const repulsion = state.preset === 'n1' ? 24000 : 14000;
-      const minSep = state.preset === 'n1' ? 145 : 95;
-      const linkLen = state.preset === 'n1' ? 210 : 145;
+      const isCompact = ['n1', 'risk', 'collateral', 'workflow'].includes(state.preset);
+      const repulsion = isCompact ? 24000 : 14000;
+      const minSep = isCompact ? 145 : 95;
+      const linkLen = isCompact ? 210 : 145;
 
       // Repulsion + hard minimum separation so labels don't overlap
       for (let i = 0; i < nodes.length; i++) {
