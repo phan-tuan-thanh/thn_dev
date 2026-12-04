@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Network Graph Mô phỏng – THN Phase 1 (M3 / N1)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f3f6fa;
+      --content: #f8fafc;
+      --card: #ffffff;
+      --card-border: #d9e1ea;
+      --border: #cfd8e3;
+      --foreground: #1d2733;
+      --muted-foreground: #667385;
+      --placeholder: #94a3b8;
+      --primary: #1f4e79;
+      --primary-foreground: #ffffff;
+      --secondary: #eef3f9;
+      --secondary-foreground: #1f4e79;
+      --error: #b42318;
+      --warning: #e0a100;
+      --chart-1: #2e75b6;
+      --chart-2: #0f766e;
+      --chart-3: #d97706;
+      --chart-4: #7c3aed;
+      --chart-5: #db2777;
+      --chart-6: #4f46e5;
+    }
+    html, body { height: 100%; margin: 0; padding: 0; font-family: "Segoe UI", Roboto, Arial, sans-serif; }
+    svg text { user-select: none; pointer-events: none; }
+    .node-group { cursor: grab; }
+    .node-group:active { cursor: grabbing; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased h-full flex flex-col overflow-hidden">
+
+  <!-- Top Bar -->
+  <header class="border-b border-[var(--card-border)] bg-[var(--card)] px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="font-semibold text-sm truncate">Network Graph Mô phỏng – THN Phase 1</span>
+      <span id="statsBadge" class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-mono tabular-nums"></span>
+    </div>
+
+    <!-- Presets -->
+    <div class="flex flex-wrap items-center gap-1.5 text-xs">
+      <button data-preset="all" class="preset-btn px-2.5 py-1 rounded-md border border-[var(--card-border)] font-medium transition">1. Toàn cảnh (13 KH)</button>
+      <button data-preset="n1" class="preset-btn px-2.5 py-1 rounded-md border border-[var(--card-border)] font-medium transition">2. Mạng lưới N1 (TRAN VAN A)</button>
+      <button data-preset="org" class="preset-btn px-2.5 py-1 rounded-md border border-[var(--card-border)] font-medium transition">3. Tổ chức &amp; Phân giao</button>
+      <button data-preset="risk" class="preset-btn px-2.5 py-1 rounded-md border border-[var(--card-border)] font-medium transition">4. Rủi ro chéo (Connected Risk)</button>
+      <button data-preset="collateral" class="preset-btn px-2.5 py-1 rounded-md border border-[var(--card-border)] font-medium transition">5. Tập trung TSBĐ</button>
+      <button data-preset="workflow" class="preset-btn px-2.5 py-1 rounded-md border border-[var(--card-border)] font-medium transition">6. Chuỗi SLA &amp; Version</button>
+    </div>
+  </header>
+
+  <!-- Filter Bar -->
+  <div class="border-b border-[var(--card-border)] bg-[var(--content)] px-3 py-2 flex flex-wrap items-center gap-2 text-xs shrink-0">
+    <input id="searchBox" type="search" placeholder="Tìm CIF, tên KH, TSBĐ, user..." class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] w-52 focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+
+    <select id="debtFilter" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
+      <option value="all">Tất cả nhóm nợ</option>
+      <option value="1">Nhóm 1 (Nợ thông thường)</option>
+      <option value="345">Nhóm 3–5 (Nợ quá hạn)</option>
+    </select>
+
+    <div id="legendFilters" class="flex flex-wrap items-center gap-1.5"></div>
+
+    <div class="ml-auto flex items-center gap-1.5">
+      <button id="relayoutBtn" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition">Sắp xếp lại</button>
+      <button id="resetZoomBtn" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition">Reset Zoom</button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
+    <!-- Graph Canvas -->
+    <div class="relative flex-1 min-h-[320px] bg-[var(--background)] overflow-hidden">
+      <svg id="graphSvg" class="w-full h-full block touch-none">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="18" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--muted-foreground)" opacity="0.65"></path>
+          </marker>
+        </defs>
+        <g id="viewport">
+          <g id="edgesLayer"></g>
+          <g id="edgeLabelsLayer"></g>
+          <g id="nodesLayer"></g>
+        </g>
+      </svg>
+
+      <!-- Hint -->
+      <div class="absolute bottom-2.5 left-3 text-xs text-[var(--muted-foreground)] bg-[var(--card)]/90 border border-[var(--card-border)] px-2.5 py-1 rounded-md pointer-events-none">
+        Kéo node để ghim · Cuộn để zoom · Kéo nền để pan · Bấm node để xem chi tiết
+      </div>
+    </div>
+
+    <!-- Inspector Panel -->
+    <aside id="inspector" class="w-full md:w-80 border-t md:border-t-0 md:border-l border-[var(--card-border)] bg-[var(--card)] p-3 overflow-y-auto shrink-0 text-xs space-y-3">
+      <div class="text-[var(--muted-foreground)]">
+        Chọn một node trên đồ thị để xem thuộc tính và các cạnh liên kết (từ dữ liệu mẫu trong <code class="font-mono">index.html</code>).
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DỮ LIỆU TRÍCH XUẤT TRỰC TIẾP TỪ index.html (v1.16.7)
+    // =========================================================================
+    const UNITS = [
+      { id: 'unit:1000', code: '1000', name: 'CN Tân Bình', region: 'Khu vực HCM 1' },
+      { id: 'unit:2000', code: '2000', name: 'CN Quận 1', region: 'Khu vực HCM 1' },
+      { id: 'unit:HO', code: 'HO', name: 'Hội sở', region: 'Toàn hàng' }
+    ];
+
+    const USERS = [
+      { id: 'nghia.dt02', name: 'Đỗ Trọng Nghĩa', role: 'MAKER', unit: '1000', segment: 'ALL', manager: 'hung.cm' },
+      { id: 'lan.pt', name: 'Phạm Thu Lan', role: 'MAKER', unit: '1000', segment: 'DN', manager: 'hung.cm' },
+      { id: 'khoa.vd', name: 'Vũ Đăng Khoa', role: 'MAKER', unit: '1000', segment: 'CN', manager: 'thao.nt' },
+      { id: 'hung.cm', name: 'Cao Minh Hùng', role: 'CHECKER1', unit: '1000', segment: 'ALL' },
+      { id: 'thao.nt', name: 'Nguyễn Thanh Thảo', role: 'CHECKER1', unit: '1000', segment: 'ALL' },
+      { id: 'minh.nv', name: 'Nguyễn Văn Minh', role: 'CHECKER2', unit: '1000', segment: 'ALL' },
+      { id: 'an.lt', name: 'Lê Thành An', role: 'MAKER', unit: '2000', segment: 'ALL', manager: 'quan.ph' },
+      { id: 'quan.ph', name: 'Phạm Hồng Quân', role: 'CHECKER1', unit: '2000', segment: 'ALL' },
+      { id: 'tuan.pq', name: 'Phan Quốc Tuấn', role: 'CHECKER2', unit: '2000', segment: 'ALL' },
+      { id: 'ho.checker', name: 'Lý Mai (HO Checker)', role: 'HO_CHECKER', unit: 'HO', segment: 'ALL' }
+    ];
+
+    const CUSTOMERS = [
+      { cif: '121376604', name: 'NGUYEN VAN A', type: 'CN', unit: '1000', officer: 'nghia.dt02', approver: 'hung.cm', dg: 3, dpd: 125, debtTy: 3.73, status: 'PENDING', tsbd: [{ code: 'TS-0001', desc: 'QSDĐ 120m² Tân Phú', value: 4.2, risk: 'TSBĐ bị tranh chấp ranh đất' }] },
+      { cif: '121369330', name: 'NGUYEN VAN B', type: 'CN', unit: '1000', officer: 'hung.cm', approver: 'minh.nv', dg: 5, dpd: 365, debtTy: 1.89, status: 'APPROVED', tsbd: [{ code: 'TS-0002', desc: 'Nhà phố Gò Vấp', value: 2.5 }] },
+      { cif: '130045512', name: 'CTY TNHH TM SAO VIET', type: 'DN', unit: '1000', officer: 'lan.pt', dg: 4, dpd: 240, debtTy: 12.5, status: 'DRAFT', tsbd: [{ code: 'TS-0101', desc: 'Kho xưởng KCN Tân Bình', value: 9.8 }, { code: 'TS-0102', desc: 'Dây chuyền đóng gói', value: 1.4 }] },
+      { cif: '121400871', name: 'TRAN THI C', type: 'CN', unit: '1000', officer: 'khoa.vd', dg: 3, dpd: 98, debtTy: 0.64, status: 'NEW', tsbd: [] },
+      { cif: '130050090', name: 'CTY CP XD HOANG LONG', type: 'DN', unit: '1000', officer: 'nghia.dt02', dg: 5, dpd: 410, debtTy: 27.3, status: 'DRAFT', tsbd: [{ code: 'TS-0201', desc: 'Căn hộ 2PN Quận 7', value: 3.1 }] },
+      { cif: '121388002', name: 'LE VAN D', type: 'CN', unit: '1000', officer: '', dg: 3, dpd: 102, debtTy: 0.455, status: 'DRAFT', tsbd: [] },
+      { cif: '121500777', name: 'HOANG THI E', type: 'CN', unit: '2000', officer: 'an.lt', dg: 4, dpd: 200, debtTy: 0.98, status: 'DRAFT', tsbd: [{ code: 'TS-0301', desc: 'Xe ô tô 5 chỗ', value: 0.4 }] },
+      { cif: '130060333', name: 'CTY TNHH VAN TAI MINH PHAT', type: 'DN', unit: '2000', officer: 'an.lt', dg: 5, dpd: 380, debtTy: 6.2, status: 'DRAFT', tsbd: [] },
+      { cif: '121376700', name: 'PHAM VAN F', type: 'CN', unit: '1000', officer: 'nghia.dt02', dg: 1, dpd: 5, debtTy: 0.82, status: 'DRAFT', tsbd: [{ code: 'TS-0401', desc: 'Căn hộ 1PN Tân Bình', value: 1.6 }] },
+      { cif: '121377001', name: 'VO THI G', type: 'CN', unit: '1000', officer: 'khoa.vd', dg: 1, dpd: 0, debtTy: 0.45, status: 'NEW', tsbd: [] },
+      { cif: '130080111', name: 'CTY TNHH DIEN TU PHUONG NAM', type: 'DN', unit: '1000', officer: 'lan.pt', dg: 1, dpd: 7, debtTy: 5.4, status: 'DRAFT', tsbd: [{ code: 'TS-0501', desc: 'Nhà xưởng Bình Tân', value: 6.2 }, { code: 'TS-0502', desc: 'Máy SMT', value: 1.1 }] },
+      { cif: '130080222', name: 'CTY CP NONG SAN TAY NGUYEN', type: 'DN', unit: '2000', officer: 'an.lt', dg: 1, dpd: 3, debtTy: 3.1, status: 'DRAFT', tsbd: [{ code: 'TS-0601', desc: 'Kho lạnh Đắk Lắk', value: 2.9 }] },
+      { cif: '121376360', name: 'TRAN VAN A (Mẫu N1)', type: 'CN', unit: '1000', officer: 'nghia.dt02', dg: 1, dpd: 0, debtTy: 64.0, status: 'DRAFT',
+        tsbd: [{ code: 'TS-0701', desc: 'QSDĐ Buôn Ma Thuột', value: 89.293, cho: 'Khoản vay 1 & 2', ltv: '75,79%' }],
+        loans: [
+          { id: 'KV-1', label: 'Khoản vay 1 (43 tỷ)', sp: 'BĐS KHCN', du_no: '43 tỷ' },
+          { id: 'KV-2', label: 'Khoản vay 2 (19 tỷ)', sp: 'BĐS KHCN', du_no: '19 tỷ' },
+          { id: 'KV-3', label: 'Khoản vay 3 (2 tỷ)', sp: 'Tiêu dùng có TSBĐ', du_no: '2 tỷ' }
+        ],
+        lq: [{ id: 'LQ-1', name: 'NGUYỄN THỊ B', rel: 'Vợ', cif: '121***926', role: 'Giám đốc' }],
+        dnlq: [{ id: 'DNLQ-1', name: 'CTY TNHH SX TM XNK XXXX', mst: '011***3135', profit: '28 tỷ/năm' }],
+        tssh: [{ id: 'TSSH-1', name: 'Tài sản sở hữu (154,5 tỷ)', desc: '3 BĐS tại BMT & Hoàng Văn Thụ' }]
+      }
+    ];
+
+    const NODE_TYPES = {
+      Customer:          { label: 'Khách hàng',    color: 'var(--chart-1)', r: 16 },
+      Collateral:        { label: 'TSBĐ',          color: 'var(--chart-3)', r: 12 },
+      Loan:              { label: 'Khoản vay',     color: 'var(--chart-4)', r: 11 },
+      RelatedPerson:     { label: 'Người LQ',      color: 'var(--chart-5)', r: 13 },
+      RelatedEnterprise: { label: 'DN liên quan',  color: 'var(--chart-2)', r: 14 },
+      User:              { label: 'Cán bộ',        color: 'var(--chart-6)', r: 13 },
+      Unit:              { label: 'ĐVKD',          color: 'var(--primary)', r: 18 },
+      Workflow:          { label: 'SLA / Version', color: '#0284c7',        r: 13 }
+    };
+
+    // =========================================================================
+    // BUILD GRAPH BY PRESET
+    // =========================================================================
+    let state = {
+      preset: 'all',
+      hiddenTypes: new Set(),
+      debtFilter: 'all',
+      search: '',
+      selectedId: null,
+      nodes: [],
+      edges: [],
+      transform: { x: 0, y: 0, k: 1 }
+    };
+
+    function buildGraph() {
+      const nodes = new Map();
+      const edges = [];
+      const addNode = (id, type, label, meta = {}) => {
+        if (!nodes.has(id)) nodes.set(id, { id, type, label, meta, x: 0, y: 0, vx: 0, vy: 0 });
+      };
+      const addEdge = (source, target, label, meta = {}) => {
+        edges.push({ id: `${source}->${target}:${label}`, source, target, label, meta });
+      };
+
+      if (state.preset === 'risk') {
+        // Demo 4: Rủi ro chéo đa bước (Connected Risk)
+        addNode('cust:121376700', 'Customer', 'PHAM VAN F (Nhóm 1)', { cif: '121376700', dg: 1, dpd: 5, debtTy: 0.82, note: 'Nhìn đơn lẻ là nợ nhóm 1 tốt' });
+        addNode('lq:pham_thi_h', 'RelatedPerson', 'PHẠM THỊ H (Vợ)', { rel: 'Vợ', role: 'Kế toán trưởng' });
+        addNode('cust:130050090', 'Customer', 'CTY CP XD HOANG LONG (Nhóm 5)', { cif: '130050090', dg: 5, dpd: 410, debtTy: 27.3, risk: 'Nợ nhóm 5 · DPD 410' });
+        addNode('ts:TS-0201', 'Collateral', 'TS-0201 (Căn hộ Q7 · 3,1 tỷ)', { code: 'TS-0201', value: 3.1 });
+        addNode('cust:121376604', 'Customer', 'NGUYEN VAN A (Nhóm 3)', { cif: '121376604', dg: 3, dpd: 125, debtTy: 3.73 });
+        addNode('ts:TS-0001', 'Collateral', 'TS-0001 (Tranh chấp ranh đất)', { code: 'TS-0001', value: 4.2, risk: 'TSBĐ bị tranh chấp ranh đất' });
+        addNode('cust:121369330', 'Customer', 'NGUYEN VAN B (Nhóm 5)', { cif: '121369330', dg: 5, dpd: 365, debtTy: 1.89, risk: 'Nợ nhóm 5 · DPD 365' });
+
+        addEdge('cust:121376700', 'lq:pham_thi_h', 'RELATED (Vợ)');
+        addEdge('lq:pham_thi_h', 'cust:130050090', 'WORKS_AT (KTT)');
+        addEdge('ts:TS-0201', 'cust:130050090', 'SECURES (27,3 tỷ)');
+        addEdge('ts:TS-0001', 'cust:121376604', 'SECURES');
+        addEdge('ts:TS-0001', 'cust:121369330', 'CO_OWNER (Đồng sở hữu)');
+      } else if (state.preset === 'collateral') {
+        // Demo 5: Tập trung TSBĐ & LTV thực tế
+        addNode('ts:TS-0701', 'Collateral', 'TS-0701 (89,29 tỷ)', { code: 'TS-0701', value: 89.293, ltv: '75,79%' });
+        addNode('loan:KV-1', 'Loan', 'KV 1: BĐS (43 tỷ)', { du_no: '43 tỷ' });
+        addNode('loan:KV-2', 'Loan', 'KV 2: BĐS (19 tỷ)', { du_no: '19 tỷ' });
+        addNode('cust:121376360', 'Customer', 'TRAN VAN A (64 tỷ)', { cif: '121376360', dg: 1, debtTy: 64 });
+
+        addNode('ts:TS-0101', 'Collateral', 'TS-0101 Kho xưởng (9,8 tỷ)', { code: 'TS-0101', value: 9.8 });
+        addNode('ts:TS-0102', 'Collateral', 'TS-0102 Dây chuyền (1,4 tỷ)', { code: 'TS-0102', value: 1.4 });
+        addNode('cust:130045512', 'Customer', 'CTY TM SAO VIET (12,5 tỷ)', { cif: '130045512', dg: 4, debtTy: 12.5, risk: 'Tổng TS 11,2 tỷ < Dư nợ 12,5 tỷ' });
+
+        addNode('ts:TS-0001', 'Collateral', 'TS-0001 Tân Phú (4,2 tỷ)', { code: 'TS-0001', value: 4.2, risk: 'Tranh chấp ranh đất' });
+        addNode('cust:121376604', 'Customer', 'NGUYEN VAN A (3,73 tỷ)', { cif: '121376604', dg: 3, debtTy: 3.73 });
+        addNode('cust:121388002', 'Customer', 'LE VAN D (0,455 tỷ)', { cif: '121388002', dg: 3, debtTy: 0.455 });
+
+        addEdge('ts:TS-0701', 'loan:KV-1', 'SECURES');
+        addEdge('ts:TS-0701', 'loan:KV-2', 'SECURES');
+        addEdge('cust:121376360', 'loan:KV-1', 'HAS_LOAN');
+        addEdge('cust:121376360', 'loan:KV-2', 'HAS_LOAN');
+        addEdge('ts:TS-0101', 'cust:130045512', 'SECURES');
+        addEdge('ts:TS-0102', 'cust:130045512', 'SECURES');
+        addEdge('ts:TS-0001', 'cust:121376604', 'SECURES');
+        addEdge('ts:TS-0001', 'cust:121388002', 'GUARANTEES');
+      } else if (state.preset === 'workflow') {
+        // Demo 6: Chuỗi SLA & Version (Hồ sơ 121376604 trong seedV116)
+        addNode('wf:batch', 'Unit', 'Lô L-2026-11', { id: 'L-2026-11', eff: '2026-11-02' });
+        addNode('cust:121376604', 'Customer', '121376604 · NGUYEN VAN A', { cif: '121376604', status: 'PENDING' });
+        addNode('wf:s1', 'Workflow', 'S1 Phân giao (09–10/11)', { stage: 'S1', onTime: true });
+        addNode('wf:s2_1', 'Workflow', 'S2 Nhập liệu (10–13/11)', { stage: 'S2', onTime: true });
+        addNode('wf:s3_1', 'Workflow', 'S3 Duyệt v1 (13–17/11)', { stage: 'S3', onTime: true });
+        addNode('wf:v1', 'Workflow', 'Version 1 (17/11)', { version: 1, at: '17/11/2026 10:05' });
+        addNode('wf:reopen', 'Workflow', 'Mở lại (26/11)', { reason: 'Có thông tin mới về KH' });
+        addNode('wf:s2_2', 'Workflow', 'S2 Cập nhật (26/11–01/12)', { stage: 'S2', onTime: true });
+        addNode('wf:s3_2', 'Workflow', 'S3 Chờ duyệt v2 (02/12)', { stage: 'S3', status: 'Đang kiểm tra', risk: 'Đến hạn hôm nay' });
+        addNode('user:hung.cm', 'User', 'hung.cm (Checker1)', { role: 'CHECKER1' });
+        addNode('user:nghia.dt02', 'User', 'nghia.dt02 (Maker)', { role: 'MAKER' });
+
+        addEdge('wf:batch', 'cust:121376604', 'IMPORTS');
+        addEdge('cust:121376604', 'wf:s1', 'STARTS');
+        addEdge('wf:s1', 'wf:s2_1', 'NEXT');
+        addEdge('wf:s2_1', 'wf:s3_1', 'SUBMITTED');
+        addEdge('wf:s3_1', 'wf:v1', 'APPROVED');
+        addEdge('wf:v1', 'wf:reopen', 'REOPENED');
+        addEdge('wf:reopen', 'wf:s2_2', 'STARTS_S2');
+        addEdge('wf:s2_2', 'wf:s3_2', 'RESUBMITTED');
+        addEdge('user:hung.cm', 'wf:s1', 'OWNER');
+        addEdge('user:hung.cm', 'wf:s3_1', 'APPROVED_BY');
+        addEdge('user:hung.cm', 'wf:s3_2', 'REVIEWING');
+        addEdge('user:nghia.dt02', 'wf:s2_1', 'OWNER');
+        addEdge('user:nghia.dt02', 'wf:s2_2', 'OWNER');
+      } else {
+        const filteredCusts = CUSTOMERS.filter(c => {
+          if (state.preset === 'n1') return c.cif === '121376360';
+          if (state.debtFilter === '1') return c.dg <= 1;
+          if (state.debtFilter === '345') return c.dg >= 3;
+          return true;
+        });
+
+        if (state.preset === 'org' || state.preset === 'all') {
+          UNITS.forEach(u => addNode(u.id, 'Unit', u.name, u));
+          USERS.forEach(u => {
+            addNode(`user:${u.id}`, 'User', u.id, u);
+            addEdge(`user:${u.id}`, `unit:${u.unit}`, 'BELONGS_TO');
+            if (u.manager) addEdge(`user:${u.manager}`, `user:${u.id}`, 'MANAGES');
+          });
+        }
+
+        filteredCusts.forEach(c => {
+          const cid = `cust:${c.cif}`;
+          addNode(cid, 'Customer', `${c.name}`, { ...c });
+
+          if (state.preset !== 'n1') {
+            addEdge(cid, `unit:${c.unit}`, 'ALLOCATED_TO');
+          }
+          if (c.officer) {
+            if (!nodes.has(`user:${c.officer}`)) {
+              const u = USERS.find(x => x.id === c.officer);
+              if (u) addNode(`user:${u.id}`, 'User', u.id, u);
+            }
+            addEdge(`user:${c.officer}`, cid, 'HANDLES');
+          }
+          if (c.approver && state.preset !== 'n1') {
+            addEdge(`user:${c.approver}`, cid, 'APPROVED');
+          }
+
+          if (state.preset !== 'org') {
+            (c.tsbd || []).forEach(t => {
+              const tid = `ts:${t.code}`;
+              addNode(tid, 'Collateral', t.code, t);
+              if (c.loans && t.cho) {
+                addEdge(tid, `loan:${c.cif}:KV-1`, 'SECURES');
+                addEdge(tid, `loan:${c.cif}:KV-2`, 'SECURES');
+              } else {
+                addEdge(tid, cid, 'SECURES');
+              }
+            });
+          }
+
+          if (c.loans && (state.preset === 'n1' || state.preset === 'all')) {
+            c.loans.forEach(l => {
+              const lid = `loan:${c.cif}:${l.id}`;
+              addNode(lid, 'Loan', l.label, l);
+              addEdge(cid, lid, 'HAS_LOAN');
+            });
+          }
+
+          if (c.lq && state.preset !== 'org') {
+            c.lq.forEach(p => {
+              const pid = `lq:${p.id}`;
+              addNode(pid, 'RelatedPerson', p.name, p);
+              addEdge(cid, pid, `RELATED (${p.rel})`);
+              if (c.dnlq && c.dnlq[0]) {
+                addEdge(pid, `dnlq:${c.dnlq[0].id}`, `WORKS_AT (${p.role})`);
+              }
+            });
+          }
+
+          if (c.dnlq && state.preset !== 'org') {
+            c.dnlq.forEach(d => {
+              const did = `dnlq:${d.id}`;
+              addNode(did, 'RelatedEnterprise', d.name, d);
+              addEdge(cid, did, 'OWNS / RELATED_DN');
+            });
+          }
+        });
+      }
+
+      const q = state.search.trim().toLowerCase();
+      const activeNodes = Array.from(nodes.values()).filter(n => !state.hiddenTypes.has(n.type));
+      const activeIds = new Set(activeNodes.map(n => n.id));
+      const activeEdges = edges.filter(e => activeIds.has(e.source) && activeIds.has(e.target));
+
+      const svg = document.getElementById('graphSvg');
+      const rect = svg.getBoundingClientRect();
+      const cx = (rect.width || 700) / 2;
+      const cy = (rect.height || 500) / 2;
+      const initRad = state.preset === 'n1' ? 220 : 260;
+      activeNodes.forEach((n, i) => {
+        const angle = (i / Math.max(1, activeNodes.length)) * Math.PI * 2;
+        const rad = initRad + (i % 3) * 65;
+        n.x = cx + Math.cos(angle) * rad;
+        n.y = cy + Math.sin(angle) * rad;
+        n.match = q ? (n.label.toLowerCase().includes(q) || n.id.toLowerCase().includes(q)) : false;
+      });
+
+      state.nodes = activeNodes;
+      state.edges = activeEdges;
+      document.getElementById('statsBadge').textContent = `${activeNodes.length} nodes · ${activeEdges.length} edges`;
+      renderSvg();
+      // Warm-up layout synchronously so it starts well-spaced, then fit to viewport
+      warmupSim(140);
+      fitToView();
+      startSim(0.35);
+    }
+
+    // =========================================================================
+    // FORCE SIMULATION (with collision avoidance & label spacing)
+    // =========================================================================
+    let rafId = null;
+    let alpha = 1;
+
+    function stepForce(currentAlpha) {
+      const nodes = state.nodes;
+      const edges = state.edges;
+      const svg = document.getElementById('graphSvg');
+      const rect = svg.getBoundingClientRect();
+      const cx = (rect.width || 700) / 2;
+      const cy = (rect.height || 500) / 2;
+      const byId = new Map(nodes.map(n => [n.id, n]));
+
+      const repulsion = state.preset === 'n1' ? 24000 : 14000;
+      const minSep = state.preset === 'n1' ? 145 : 95;
+      const linkLen = state.preset === 'n1' ? 210 : 145;
+
+      // Repulsion + hard minimum separation so labels don't overlap
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const a = nodes[i], b = nodes[j];
+          let dx = b.x - a.x, dy = b.y - a.y;
+          let d2 = dx * dx + dy * dy || 0.01;
+          let d = Math.sqrt(d2);
+          let f = repulsion / Math.max(d2, 400);
+          if (d < minSep) {
+            f += (minSep - d) * 0.45;
+          }
+          const fx = (dx / d) * f, fy = (dy / d) * f;
+          if (!a.fixed) { a.vx -= fx; a.vy -= fy; }
+          if (!b.fixed) { b.vx += fx; b.vy += fy; }
+        }
+      }
+
+      // Springs
+      for (const e of edges) {
+        const s = byId.get(e.source), t = byId.get(e.target);
+        if (!s || !t) continue;
+        const dx = t.x - s.x, dy = t.y - s.y;
+        const d = Math.sqrt(dx * dx + dy * dy) || 1;
+        const f = (d - linkLen) * 0.04;
+        const fx = (dx / d) * f, fy = (dy / d) * f;
+        if (!s.fixed) { s.vx += fx; s.vy += fy; }
+        if (!t.fixed) { t.vx -= fx; t.vy -= fy; }
+      }
+
+      // Center gravity & integration
+      for (const n of nodes) {
+        if (n.fixed) continue;
+        n.vx += (cx - n.x) * 0.005;
+        n.vy += (cy - n.y) * 0.005;
+        n.vx *= 0.72;
+        n.vy *= 0.72;
+        n.x += n.vx * currentAlpha;
+        n.y += n.vy * currentAlpha;
+      }
+      return byId;
+    }
+
+    function warmupSim(iterations) {
+      let a = 1;
+      let byId = new Map(state.nodes.map(n => [n.id, n]));
+      for (let k = 0; k < iterations; k++) {
+        byId = stepForce(a);
+        a *= 0.985;
+      }
+      updatePositions(byId);
+    }
+
+    function fitToView() {
+      if (!state.nodes.length) return;
+      const svg = document.getElementById('graphSvg');
+      const rect = svg.getBoundingClientRect();
+      const w = rect.width || 700;
+      const h = rect.height || 500;
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      state.nodes.forEach(n => {
+        if (n.x < minX) minX = n.x;
+        if (n.x > maxX) maxX = n.x;
+        if (n.y < minY) minY = n.y;
+        if (n.y > maxY) maxY = n.y;
+      });
+      const pad = 90;
+      const bw = Math.max(120, maxX - minX + pad * 2);
+      const bh = Math.max(120, maxY - minY + pad * 2);
+      const k = Math.min(1.25, Math.max(0.4, Math.min(w / bw, h / bh)));
+      const gcx = (minX + maxX) / 2;
+      const gcy = (minY + maxY) / 2;
+      state.transform = { x: w / 2 - gcx * k, y: h / 2 - gcy * k, k };
+      applyTransform();
+    }
+
+    function startSim(startAlpha = 1) {
+      alpha = startAlpha;
+      if (rafId) cancelAnimationFrame(rafId);
+      tick();
+    }
+
+    function tick() {
+      if (alpha > 0.015) {
+        const byId = stepForce(alpha);
+        alpha *= 0.96;
+        updatePositions(byId);
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    // =========================================================================
+    // SVG RENDERING & INTERACTION
+    // =========================================================================
+    function renderSvg() {
+      const edgesLayer = document.getElementById('edgesLayer');
+      const edgeLabelsLayer = document.getElementById('edgeLabelsLayer');
+      const nodesLayer = document.getElementById('nodesLayer');
+      edgesLayer.innerHTML = '';
+      edgeLabelsLayer.innerHTML = '';
+      nodesLayer.innerHTML = '';
+
+      state.edges.forEach((e, idx) => {
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('stroke', 'var(--muted-foreground)');
+        line.setAttribute('stroke-opacity', '0.45');
+        line.setAttribute('stroke-width', '1.4');
+        line.setAttribute('marker-end', 'url(#arrow)');
+        line.dataset.idx = idx;
+        edgesLayer.appendChild(line);
+
+        if (state.nodes.length <= 18) {
+          const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          txt.setAttribute('font-size', '11');
+          txt.setAttribute('fill', 'var(--muted-foreground)');
+          txt.setAttribute('text-anchor', 'middle');
+          txt.setAttribute('style', 'paint-order: stroke; stroke: var(--background); stroke-width: 4px; stroke-linejoin: round;');
+          txt.textContent = e.label;
+          txt.dataset.idx = idx;
+          edgeLabelsLayer.appendChild(txt);
+        }
+      });
+
+      state.nodes.forEach(n => {
+        const cfg = NODE_TYPES[n.type];
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'node-group');
+        g.dataset.id = n.id;
+
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('r', cfg.r);
+        c.setAttribute('fill', cfg.color);
+        const hasRisk = n.meta && (n.meta.risk || (n.meta.dg >= 4));
+        c.setAttribute('stroke', n.id === state.selectedId ? 'var(--foreground)' : hasRisk ? 'var(--error)' : 'var(--card)');
+        c.setAttribute('stroke-width', n.id === state.selectedId || hasRisk ? '3' : '2');
+        if (n.match) {
+          c.setAttribute('stroke', 'var(--warning)');
+          c.setAttribute('stroke-width', '4');
+        }
+
+        const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        label.setAttribute('y', cfg.r + 14);
+        label.setAttribute('text-anchor', 'middle');
+        label.setAttribute('font-size', '12');
+        label.setAttribute('font-weight', '500');
+        label.setAttribute('fill', 'var(--foreground)');
+        label.setAttribute('style', 'paint-order: stroke; stroke: var(--background); stroke-width: 5px; stroke-linejoin: round;');
+        label.textContent = n.label.length > 24 ? n.label.slice(0, 22) + '…' : n.label;
+
+        g.appendChild(c);
+        g.appendChild(label);
+        nodesLayer.appendChild(g);
+
+        let dragged = false;
+        g.addEventListener('pointerdown', ev => {
+          ev.stopPropagation();
+          dragged = false;
+          n.fixed = true;
+          const startX = ev.clientX, startY = ev.clientY;
+          const origX = n.x, origY = n.y;
+          const move = mv => {
+            if (Math.abs(mv.clientX - startX) > 3 || Math.abs(mv.clientY - startY) > 3) dragged = true;
+            n.x = origX + (mv.clientX - startX) / state.transform.k;
+            n.y = origY + (mv.clientY - startY) / state.transform.k;
+            updatePositions(new Map(state.nodes.map(x => [x.id, x])));
+          };
+          const up = () => {
+            window.removeEventListener('pointermove', move);
+            window.removeEventListener('pointerup', up);
+            if (!dragged) selectNode(n.id);
+          };
+          window.addEventListener('pointermove', move);
+          window.addEventListener('pointerup', up);
+        });
+      });
+
+      applyTransform();
+    }
+
+    function updatePositions(byId) {
+      const lines = document.getElementById('edgesLayer').children;
+      const labels = document.getElementById('edgeLabelsLayer').children;
+      state.edges.forEach((e, i) => {
+        const s = byId.get(e.source), t = byId.get(e.target);
+        if (!s || !t || !lines[i]) return;
+        lines[i].setAttribute('x1', s.x);
+        lines[i].setAttribute('y1', s.y);
+        lines[i].setAttribute('x2', t.x);
+        lines[i].setAttribute('y2', t.y);
+        if (labels[i]) {
+          labels[i].setAttribute('x', (s.x + t.x) / 2);
+          labels[i].setAttribute('y', (s.y + t.y) / 2 - 4);
+        }
+      });
+      const groups = document.getElementById('nodesLayer').children;
+      state.nodes.forEach((n, i) => {
+        if (groups[i]) groups[i].setAttribute('transform', `translate(${n.x},${n.y})`);
+      });
+    }
+
+    function applyTransform() {
+      const { x, y, k } = state.transform;
+      document.getElementById('viewport').setAttribute('transform', `translate(${x},${y}) scale(${k})`);
+    }
+
+    const svgEl = document.getElementById('graphSvg');
+    svgEl.addEventListener('wheel', ev => {
+      ev.preventDefault();
+      const factor = ev.deltaY < 0 ? 1.1 : 0.9;
+      const rect = svgEl.getBoundingClientRect();
+      const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+      const nk = Math.min(3, Math.max(0.35, state.transform.k * factor));
+      state.transform.x = mx - ((mx - state.transform.x) / state.transform.k) * nk;
+      state.transform.y = my - ((my - state.transform.y) / state.transform.k) * nk;
+      state.transform.k = nk;
+      applyTransform();
+    }, { passive: false });
+
+    svgEl.addEventListener('pointerdown', ev => {
+      const sx = ev.clientX, sy = ev.clientY;
+      const ox = state.transform.x, oy = state.transform.y;
+      const move = mv => {
+        state.transform.x = ox + (mv.clientX - sx);
+        state.transform.y = oy + (mv.clientY - sy);
+        applyTransform();
+      };
+      const up = () => {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+      };
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+    });
+
+    // =========================================================================
+    // INSPECTOR & CONTROLS
+    // =========================================================================
+    function selectNode(id) {
+      state.selectedId = id;
+      const n = state.nodes.find(x => x.id === id);
+      if (!n) return;
+      renderSvg();
+      updatePositions(new Map(state.nodes.map(x => [x.id, x])));
+
+      const connected = state.edges.filter(e => e.source === id || e.target === id);
+      const byId = new Map(state.nodes.map(x => [x.id, x]));
+      const cfg = NODE_TYPES[n.type];
+
+      const metaRows = Object.entries(n.meta || {})
+        .filter(([k, v]) => v !== '' && v != null && !Array.isArray(v) && typeof v !== 'object')
+        .map(([k, v]) => `<div class="flex justify-between gap-2 py-1 border-b border-[var(--card-border)]"><span class="text-[var(--muted-foreground)] font-mono">${k}</span><span class="font-medium text-right break-all">${v}</span></div>`)
+        .join('');
+
+      const edgeRows = connected.map(e => {
+        const isOut = e.source === id;
+        const other = byId.get(isOut ? e.target : e.source);
+        return `<button onclick="selectNode('${other.id}')" class="w-full text-left px-2 py-1.5 rounded border border-[var(--card-border)] hover:bg-[var(--secondary)] flex items-center justify-between gap-2">
+          <span class="truncate">${isOut ? '→' : '←'} <strong>${e.label}</strong> · ${other.label}</span>
+          <span class="text-[var(--muted-foreground)] shrink-0">${NODE_TYPES[other.type].label}</span>
+        </button>`;
+      }).join('');
+
+      document.getElementById('inspector').innerHTML = `
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--secondary)]">
+            <span class="w-2.5 h-2.5 rounded-full" style="background:${cfg.color}"></span>
+            ${cfg.label}
+          </div>
+          <h2 class="text-sm font-semibold pt-1">${n.label}</h2>
+          <div class="text-[var(--muted-foreground)] font-mono">${n.id}</div>
+        </div>
+        ${metaRows ? `<div><div class="font-semibold mb-1 text-[var(--muted-foreground)] uppercase tracking-wider">Thuộc tính</div>${metaRows}</div>` : ''}
+        <div>
+          <div class="font-semibold mb-1.5 text-[var(--muted-foreground)] uppercase tracking-wider">Liên kết (${connected.length})</div>
+          <div class="space-y-1">${edgeRows || '<div class="text-[var(--muted-foreground)]">Không có cạnh hiển thị</div>'}</div>
+        </div>
+      `;
+    }
+
+    function renderLegend() {
+      const box = document.getElementById('legendFilters');
+      box.innerHTML = Object.entries(NODE_TYPES).map(([type, cfg]) => {
+        const off = state.hiddenTypes.has(type);
+        return `<button data-type="${type}" class="legend-btn inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-[var(--border)] transition ${off ? 'opacity-40 bg-transparent' : 'bg-[var(--card)]'}">
+          <span class="w-2.5 h-2.5 rounded-full" style="background:${cfg.color}"></span>
+          <span>${cfg.label}</span>
+        </button>`;
+      }).join('');
+      box.querySelectorAll('.legend-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.type;
+          if (state.hiddenTypes.has(t)) state.hiddenTypes.delete(t);
+          else state.hiddenTypes.add(t);
+          renderLegend();
+          buildGraph();
+        });
+      });
+    }
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.preset = btn.dataset.preset;
+        document.querySelectorAll('.preset-btn').forEach(b => {
+          const on = b.dataset.preset === state.preset;
+          b.className = `preset-btn px-2.5 py-1 rounded-md border font-medium transition ${on ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'border-[var(--card-border)] bg-[var(--card)]'}`;
+        });
+        state.transform = { x: 0, y: 0, k: 1 };
+        buildGraph();
+      });
+    });
+
+    document.getElementById('debtFilter').addEventListener('change', e => {
+      state.debtFilter = e.target.value;
+      buildGraph();
+    });
+    document.getElementById('searchBox').addEventListener('input', e => {
+      state.search = e.target.value;
+      buildGraph();
+    });
+    document.getElementById('relayoutBtn').addEventListener('click', () => {
+      state.nodes.forEach(n => { n.fixed = false; });
+      warmupSim(140);
+      fitToView();
+      startSim(0.35);
+    });
+    document.getElementById('resetZoomBtn').addEventListener('click', () => {
+      fitToView();
+    });
+
+    renderLegend();
+    document.querySelector('[data-preset="all"]').click();
+  </script>
+</body>
+</html>
