@@ -4,14 +4,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>THN Phase 1 – Mô phỏng luồng nghiệp vụ M3 – v1.16.6</title>
+  <title>THN Phase 1 – Mô phỏng luồng nghiệp vụ M3 – v1.16.7</title>
   <meta name="description" content="Mô phỏng tương tác luồng nghiệp vụ module M3 – THN Phase 1: xử lý hồ sơ khách hàng nợ, trang chủ, thông báo và phê duyệt.">
   <meta name="theme-color" content="#1f4e79">
   <link rel="icon" type="image/webp" href="images/logo/logo.v2-192.webp">
   <link rel="apple-touch-icon" href="images/logo/apple-touch-icon.v2.png">
   <link rel="preload" as="image" href="images/banner/banner-960.v2.webp" type="image/webp" media="(max-width:959px)">
   <link rel="preload" as="image" href="images/banner/banner.v2.webp" type="image/webp" media="(min-width:960px)">
-  <meta name="version" content="1.16.6">
+  <meta name="version" content="1.16.7">
   <meta name="build" content="2026-12-03">
   <style>
     :root {
@@ -4956,6 +4956,7 @@
     .vmsw { margin: 4px 0 6px } table.vdata td:last-child { white-space: pre-wrap }
     .vlh { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap } .vlh h2 { margin: 0 }
     .vlist.off { padding-top: 10px; padding-bottom: 10px } .vlh .cnt { font-size: 12px; background: #eef3f8; color: var(--pri); border-radius: 999px; padding: 1px 8px; margin-left: 4px; vertical-align: middle }
+    .vdh { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin: 2px 0 6px } .vdh p { margin: 0 }
   </style>
 </head>
 
@@ -4965,7 +4966,7 @@
   </div>
   <header>
     <h1><button type="button" class="logo-btn" data-nav="home" title="Về Trang chủ" aria-label="Về Trang chủ"><img src="images/logo/logo.v2-96.webp" alt="Logo THN" class="logo" width="44" height="44" decoding="async"></button><span>THN Phase 1 · Mô phỏng module M3</span> <button class="ver" data-panel="about"
-        title="Xem lịch sử phiên bản">v1.16.6</button></h1>
+        title="Xem lịch sử phiên bản">v1.16.7</button></h1>
     <span class="sp"></span>
     <div class="usr"><span class="who">Đăng nhập với vai trò:</span>
       <select id="userSel" class="sr" aria-hidden="true" tabindex="-1"></select><span id="userCb" class="usercb"></span>
@@ -4988,8 +4989,11 @@
   <script>
     'use strict';
     /* Phiên bản file mô phỏng – tăng khi phát hành bản mới, cập nhật cả <title>, <meta name="version"> và CHANGELOG */
-    const APP = { name: 'THN Phase 1 – Mô phỏng M3', version: '1.16.6', build: '2026-12-04', docs: 'Luồng nghiệp vụ v1.1 · HLD v1.16 · SAD v0.25 · UI-NHOM1' };
+    const APP = { name: 'THN Phase 1 – Mô phỏng M3', version: '1.16.7', build: '2026-12-04', docs: 'Luồng nghiệp vụ v1.1 · HLD v1.16 · SAD v0.25 · UI-NHOM1' };
     const CHANGELOG = [
+      { v: '1.16.7', d: '04/12/2026', items: [
+        'Bỏ thẻ So sánh thay đổi và công tắc bật/tắt; Lịch sử còn 3 thẻ: Version, Dòng thời gian, Lịch sử SLA',
+        'Mỗi version xem được "Toàn bộ dữ liệu" (mặc định) hoặc "Thay đổi so với version trước" (version 1 so với bản ban đầu), kiểu Gộp / Song song'] },
       { v: '1.16.6', d: '04/12/2026', items: [
         'Lịch sử: công tắc "So sánh thay đổi" (theo người dùng, mặc định tắt). Tắt: ẩn thẻ So sánh, version chỉ hiện dữ liệu. Bật: hiện thẻ So sánh và xem được thay đổi của từng version',
         'Thêm thẻ Version trong Lịch sử: danh sách version mới nhất trên cùng (Hiện hành), kỳ dữ liệu, người lập / duyệt, số trường thay đổi, lý do mở cập nhật; khi bật so sánh chọn "Thay đổi so với version trước" hoặc "Toàn bộ dữ liệu"',
@@ -6230,7 +6234,7 @@
       };
     }
     /* Tuỳ chỉnh hiển thị theo người dùng (lưu ở hồ sơ người dùng – user_preference.ui) */
-    const PREF_DEF = { subIcons: false, fieldIcons: false, secIcons: true, swipeDir: 'natural', lang: 'vi', diffMode: 'inline', cmpOn: false, verList: false };
+    const PREF_DEF = { subIcons: false, fieldIcons: false, secIcons: true, swipeDir: 'natural', lang: 'vi', diffMode: 'inline', verList: false };
     const pref = () => ({ ...PREF_DEF, ...(DB?.prefs?.[ME?.id] || {}) });
     function prefHtml() {
       const p = pref();
@@ -7387,9 +7391,9 @@
     <tr><td><b>Giai đoạn SLA</b></td><td>S1–S4 trong mỗi lần cập nhật.</td></tr></tbody></table></div>
   <p class="mut"><b>Version</b> là bản dữ liệu đã được phê duyệt (chính thức, đánh số, dùng cho báo cáo và xem lại). <b>Lịch sử</b> là toàn bộ dấu vết: mọi thao tác, mọi lần gửi duyệt kể cả bị từ chối, các giai đoạn SLA, và audit từng trường ở DB. Version là các mốc chính thức nằm trong lịch sử.</p>
   <ol class="flowtxt">
-    <li>Nút <b>Lịch sử</b> trên đầu hồ sơ mở bảng phụ (điện thoại: bottom sheet) với các thẻ <b>Version</b>, <b>Dòng thời gian</b> (kỳ dữ liệu → lần cập nhật → ngày), <b>Lịch sử SLA</b>; thẻ <b>So sánh thay đổi</b> chỉ hiện khi bật công tắc So sánh thay đổi (mặc định tắt).</li>
+    <li>Nút <b>Lịch sử</b> trên đầu hồ sơ mở bảng phụ (điện thoại: bottom sheet) với các thẻ <b>Version</b>, <b>Dòng thời gian</b> (kỳ dữ liệu → lần cập nhật → ngày), <b>Lịch sử SLA</b>; trong thẻ Version, mỗi version xem được toàn bộ dữ liệu hoặc thay đổi so với version trước.</li>
     <li>Các mục thu gọn / mở rộng được, có Mở rộng tất cả / Thu gọn tất cả; mặc định chỉ mở lần cập nhật mới nhất.</li>
-    <li>Mốc so sánh: bản ban đầu, các lần gửi duyệt, các version, bản hiện tại (khi khác mốc cuối). Khi mở luôn là bản mới nhất so với lần trước đó; chỉ cho phép chiều cũ → mới, không chọn trùng mốc.</li>
+    <li>Thay đổi của một version luôn so với version liền trước (version 1 so với bản ban đầu, trước khi nhập).</li>
     <li>So sánh từng trường theo nhóm; chỉ liệt kê trường thay đổi (thêm / sửa / xoá). Trường văn bản dài so sánh theo từ.</li>
     <li>Mặc định kiểu <b>Gộp</b> (<del>cũ</del> → <ins>mới</ins>); chọn được <b>Song song</b> (Cũ | Mới), lựa chọn lưu theo người dùng.</li>
     <li>Chỉ tạo version khi có trường thay đổi: chuyển duyệt bản không khác version gần nhất bị chặn.</li>
@@ -8056,7 +8060,7 @@
     function panelHist(cif) {
       const c = getC(cif);
       if (!c || !inScope(ME, c)) return '<p class="mut">KH ngoài phạm vi dữ liệu của người dùng hiện tại.</p>';
-      const H = VIEW.hist = VIEW.hist && VIEW.hist.cif === cif ? VIEW.hist : { cif, tab: pref().cmpOn ? 'diff' : 'ver' };
+      const H = VIEW.hist = VIEW.hist && VIEW.hist.cif === cif ? VIEW.hist : { cif, tab: 'ver' };
       const { P, C } = snapPoints(c), ix = id => P.findIndex(p => p.id === id);
       /* Mặc định khi mở: mốc mới = bản mới nhất (hiện tại); mốc cũ = mốc gần nhất trước đó có dữ liệu khác. Chỉ cho phép cũ → mới, không chọn trùng mốc */
       if (ix(H.b) < 0) H.b = P[P.length - 1].id;
@@ -8065,11 +8069,10 @@
         else { const bi = ix(H.b); let a = P[Math.max(0, bi - 1)].id; for (let i = bi - 1; i >= 0; i--) if (!sameData(P[i].data, P[bi].data)) { a = P[i].id; break; } H.a = a; }
       }
       if (ix(H.a) >= ix(H.b)) H.a = P[Math.max(0, ix(H.b) - 1)].id;
-      const mode = pref().diffMode || 'inline', cmp = !!pref().cmpOn;
-      if (H.tab === 'diff' && !cmp) H.tab = 'ver';
+      const mode = pref().diffMode || 'inline';
+      if (!['ver', 'time', 'sla'].includes(H.tab)) H.tab = 'ver';
       H.op = H.op || {};
-      const tabs = `<div class="hhead"><div class="chips" role="tablist" aria-label="Lịch sử">${[...(cmp ? [['diff', 'So sánh thay đổi']] : []), ['ver', 'Version'], ['time', 'Dòng thời gian'], ['sla', 'Lịch sử SLA']].map(([k, l]) => `<button type="button" role="tab" class="chipf ${H.tab === k ? 'on' : ''}" data-htab="${k}">${l}</button>`).join('')}</div>
-        <label class="swl" title="Bật để xem thay đổi giữa các mốc và thay đổi của từng version"><input type="checkbox" class="sw" data-hcmp ${cmp ? 'checked' : ''}><span>So sánh thay đổi</span></label></div>`;
+      const tabs = `<div class="hhead"><div class="chips" role="tablist" aria-label="Lịch sử">${[['ver', 'Version'], ['time', 'Dòng thời gian'], ['sla', 'Lịch sử SLA']].map(([k, l]) => `<button type="button" role="tab" class="chipf ${H.tab === k ? 'on' : ''}" data-htab="${k}">${l}</button>`).join('')}</div></div>`;
       const cyLabel = n => { if (n === 0) return 'Trước khi nhập'; const cy = C.find(x => x.no === n); return `${periodLabel(periodOf(atIso(cy.from || cy.to) || today())).replace(' · lô', ' (lô').replace(/$/, ')')} · ${cycleTitle(c, cy)}`; };
       /* Thu gọn / mở rộng: mặc định chỉ mở mục mới nhất của từng thẻ; trạng thái giữ theo thẻ */
       const opInit = (tab, def) => { if (!H.op[tab]) H.op[tab] = def == null ? [] : [def]; return H.op[tab]; };
@@ -8085,18 +8088,18 @@
       const det = (tab, key, open, sum, inner, cls = '') => `<details class="hcy ${cls}" data-hcy="${tab}:${key}" ${open ? 'open' : ''}><summary>${sum}</summary><div class="hcyb">${inner}</div></details>`;
       let body = '';
       if (H.tab === 'ver') {
-        /* Version: bản đã phê duyệt, mới nhất trên cùng. Khi bật So sánh thay đổi có thể xem thay đổi của version so với version trước */
+        /* Version: bản đã phê duyệt, mới nhất trên cùng; mỗi version xem toàn bộ dữ liệu hoặc thay đổi so với version trước */
         const V = c.versions.filter(v => canSeeVersion(c, v)).slice().reverse();
         if (!V.length) body = '<p class="mut">Chưa có version đã duyệt.</p>';
         else {
           const op = opInit('ver', V[0].no); H.vm = H.vm || {};
-          body = xc('ver', V.map(v => v.no)) + (cmp ? `<div class="hsel">${modeSw}</div>` : '') + V.map((v, i) => {
-            const prev = c.versions[v.no - 2], R = diffRows(c, prev ? prev.data : P[0].data, v.data), vm = cmp ? (H.vm[v.no] || 'diff') : 'data';
+          body = xc('ver', V.map(v => v.no)) + V.map((v, i) => {
+            const prev = c.versions[v.no - 2], R = diffRows(c, prev ? prev.data : P[0].data, v.data), vm = H.vm[v.no] || 'data';
             const F = [...flatten(c, v.data).values()].filter(x => x.v), G = {}; F.forEach(x => (G[x.g] = G[x.g] || []).push(x));
             const dataTbl = `<div class="dwrap2"><table class="dftab m-inline vdata"><thead><tr><th>Trường</th><th>Giá trị</th></tr></thead><tbody>${Object.entries(G).map(([g, xs]) => `<tr class="dg"><th colspan="2">${esc(g)}</th></tr>${xs.map(x => `<tr><td>${esc(x.l)}</td><td data-noi18n>${esc(x.v)}</td></tr>`).join('')}`).join('')}</tbody></table></div>`;
-            const vsw = cmp ? `<div class="chips vmsw" role="radiogroup" aria-label="Nội dung version ${v.no}"><button type="button" class="chipf ${vm === 'diff' ? 'on' : ''}" data-hvm="${v.no}:diff">Thay đổi so với ${prev ? 'v' + prev.no : 'bản ban đầu'} (${R.length})</button><button type="button" class="chipf ${vm === 'data' ? 'on' : ''}" data-hvm="${v.no}:data">Toàn bộ dữ liệu (${F.length})</button></div>` : '';
+            const vsw = `<div class="chips vmsw" role="radiogroup" aria-label="Nội dung version ${v.no}"><button type="button" class="chipf ${vm === 'data' ? 'on' : ''}" data-hvm="${v.no}:data">Toàn bộ dữ liệu (${F.length})</button><button type="button" class="chipf ${vm === 'diff' ? 'on' : ''}" data-hvm="${v.no}:diff">Thay đổi so với ${prev ? 'v' + prev.no : 'bản ban đầu'} (${R.length})</button></div>`;
             const sum = `<span class="vt"><b>Version ${v.no}</b>${i === 0 ? ' <span class="tag ok">Hiện hành</span>' : ''} <span class="mut">· ${esc(v.at)}</span></span><small class="mut">${esc(periodLabel(periodOf(atIso(v.at))))} · lập ${esc(v.by)} · duyệt ${esc(v.approvedBy)} · ${R.length} trường thay đổi${cycleReason(c, { no: v.no })}</small>`;
-            return det('ver', v.no, op.includes(v.no), sum, `${vsw}${vm === 'diff' ? `<p class="mut">${dsum(R)} so với ${prev ? 'version ' + prev.no : 'bản ban đầu'}</p>${diffTable(R)}` : dataTbl}<div class="bar"><button type="button" class="btn s sm" data-viewver="${c.cif}:${v.no}">Mở version ${v.no}</button></div>`, i === 0 ? 'cur' : '');
+            return det('ver', v.no, op.includes(v.no), sum, `${vsw}${vm === 'diff' ? `<div class="vdh"><p class="mut">${dsum(R)} so với ${prev ? 'version ' + prev.no : 'bản ban đầu'}</p>${modeSw.replace(/name="dmode"/g, `name="dmode${v.no}"`)}</div>${diffTable(R)}` : dataTbl}<div class="bar"><button type="button" class="btn s sm" data-viewver="${c.cif}:${v.no}">Mở version ${v.no}</button></div>`, i === 0 ? 'cur' : '');
           }).join('');
         }
       } else if (H.tab === 'time') {
@@ -8111,7 +8114,7 @@
           body = xc('time', cyKeys) + byP.map(({ p, ks }) => `<div class="tper"><div class="tph">${esc(periodLabel(p))}</div>${ks.map(k => {
             const cy = C.find(x => x.no === k), D = {}; G[k].forEach(l => (D[l.at.slice(0, 10)] = D[l.at.slice(0, 10)] || []).push(l));
             const days = Object.keys(D), rng = days.length > 1 ? `${days[days.length - 1].slice(0, 5)} – ${days[0].slice(0, 5)}` : days[0].slice(0, 5);
-            const btn = cy && cy.ver ? `<div class="bar"><button type="button" class="btn ghost sm" data-hver="v${cy.ver.no}">${cmp ? 'So sánh' : 'Xem'} v${cy.ver.no}</button></div>` : '';
+            const btn = cy && cy.ver ? `<div class="bar"><button type="button" class="btn ghost sm" data-hver="v${cy.ver.no}">Xem v${cy.ver.no}</button></div>` : '';
             return det('time', k, op.includes(k), `<span class="vt">${esc(cycleTitle(c, cy))}</span><small class="mut">${G[k].length} thao tác · ${rng}</small>`,
               btn + days.map(d => `<div class="tday"><div class="tdh">${dayLabel(d)}</div><ol class="tline">${D[d].map(l => `<li><span class="tt">${esc(l.at.slice(11))}</span><b>${esc(l.act)}</b><small>${esc(l.user)}</small></li>`).join('')}</ol></div>`).join(''), cy && cy.open ? 'open' : '');
           }).join('')}</div>`).join('');
@@ -8698,7 +8701,6 @@
       if (t.dataset.scnDone) { DOCK.done[t.dataset.scnDone] = t.checked; renderDock(); return; }
       if (t.dataset.file) { addFiles(t); return; }
       if (t.dataset.hsel) { VIEW.hist[t.dataset.hsel] = t.value; VIEW.hist.last = t.dataset.hsel; refreshHist(); return; }
-      if (t.dataset.hcmp !== undefined) { DB.prefs[ME.id] = { ...pref(), cmpOn: t.checked }; const H = VIEW.hist; if (H) H.tab = t.checked ? 'diff' : H.tab === 'diff' ? 'ver' : H.tab; refreshHist(); return; }
       if (t.dataset.pgsize !== undefined) { DB.prefs[ME.id] = { ...pref(), pageSize: +t.value }; VIEW.pg = 1; render(); return; }
       if (t.dataset.sla) { const v = Math.max(1, Math.min(30, parseInt(t.value, 10) || 1)); DB.settings.sla = { ...slaCfg(), [t.dataset.sla]: v }; log(`Thiết lập SLA ${t.dataset.sla} = ${v}`); toast('Đã cập nhật thiết lập SLA (áp dụng cho giai đoạn mở sau khi đổi).'); render(); return; }
       if (t.dataset.slan) { const k = slaCfg(), arr = new Set(k[t.dataset.slan] || []); t.checked ? arr.add(t.value) : arr.delete(t.value); DB.settings.sla = { ...k, [t.dataset.slan]: [...arr] }; render(); return; }
@@ -8756,10 +8758,10 @@
       if (t.dataset.scnAct) { scnAct(t.dataset.scnAct); return; }
       if (t.dataset.dt && t.closest('.mtabs')) { switchTab(t.dataset.dt); return; }   /* v1.16.2: giữ thanh tab đứng yên như tab N1, không cuộn về đầu trang */
       if (t.dataset.qf) { const [k, v] = t.dataset.qf.split(':'); VIEW.filters[k] = v; VIEW.sel.clear(); render(); return; }
-      if (t.dataset.hist) { VIEW.hist = { cif: t.dataset.hist, tab: pref().cmpOn ? 'diff' : 'ver' }; if (isSheet()) openPanelSheet('hist', t.dataset.hist); else openPanel('hist:' + t.dataset.hist); return; }
+      if (t.dataset.hist) { VIEW.hist = { cif: t.dataset.hist, tab: 'ver' }; if (isSheet()) openPanelSheet('hist', t.dataset.hist); else openPanel('hist:' + t.dataset.hist); return; }
       if (t.dataset.htab) { VIEW.hist.tab = t.dataset.htab; refreshHist(); return; }
       if (t.dataset.hreset !== undefined) { VIEW.hist = { cif: VIEW.hist.cif, tab: 'diff', op: VIEW.hist.op }; refreshHist(); return; }
-      if (t.dataset.hver) { const H = VIEW.hist; if (pref().cmpOn) VIEW.hist = { cif: H.cif, tab: 'diff', b: t.dataset.hver, op: H.op }; else { H.tab = 'ver'; H.op = { ...(H.op || {}), ver: [+t.dataset.hver.slice(1)] }; } refreshHist(); return; }
+      if (t.dataset.hver) { const H = VIEW.hist; H.tab = 'ver'; H.op = { ...(H.op || {}), ver: [+t.dataset.hver.slice(1)] }; refreshHist(); return; }
       if (t.dataset.hall) { const [tab, on] = t.dataset.hall.split(':'), all = (t.closest('.hxc').dataset.hxall || '').split(',').filter(Boolean).map(Number); VIEW.hist.op = { ...(VIEW.hist.op || {}), [tab]: on === '1' ? all : [] }; refreshHist(); return; }
       if (t.dataset.hvm) { const [no, m] = t.dataset.hvm.split(':'); VIEW.hist.vm = { ...(VIEW.hist.vm || {}), [no]: m }; refreshHist(); return; }
       if (t.dataset.pg) { VIEW.pg = +t.dataset.pg; render(); document.querySelector('.list-card')?.scrollIntoView({ block: 'start' }); return; }
