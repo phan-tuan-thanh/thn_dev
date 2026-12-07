@@ -37,70 +37,151 @@
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased h-full flex flex-col overflow-hidden">
 
   <!-- Top Bar -->
-  <header class="border-b border-[var(--card-border)] bg-[var(--card)] px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+  <header class="border-b border-[var(--card-border)] bg-[var(--card)] px-3 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
     <div class="flex items-center gap-2 min-w-0">
-      <span class="font-semibold text-sm truncate">Network Graph Mô phỏng – THN Phase 1</span>
+      <span class="font-semibold text-sm truncate">Graph Visualization Demo – THN Phase 1</span>
       <span id="statsBadge" class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-mono tabular-nums"></span>
     </div>
 
-    <!-- Presets -->
-    <div class="flex flex-wrap items-center gap-1.5 text-xs">
+    <!-- Visualization Type Tabs -->
+    <nav id="vizTabs" class="flex flex-wrap items-center gap-1 text-xs">
+      <button data-viz="network" class="viz-tab px-3 py-1.5 rounded-md font-semibold transition">1. Network (Node-Link)</button>
+      <button data-viz="sankey" class="viz-tab px-3 py-1.5 rounded-md font-semibold transition">2. Sankey (Dòng chảy)</button>
+      <button data-viz="matrix" class="viz-tab px-3 py-1.5 rounded-md font-semibold transition">3. Ma trận kề (Heatmap)</button>
+      <button data-viz="treemap" class="viz-tab px-3 py-1.5 rounded-md font-semibold transition">4. Treemap (Dư nợ)</button>
+      <button data-viz="chord" class="viz-tab px-3 py-1.5 rounded-md font-semibold transition">5. Chord (Liên thông)</button>
+    </nav>
+  </header>
+
+  <!-- VIEW 1: NETWORK (NODE-LINK) -->
+  <div id="view-network" class="flex-1 min-h-0 flex flex-col overflow-hidden">
+    <!-- Presets + Filter Bar -->
+    <div class="border-b border-[var(--card-border)] bg-[var(--card)] px-3 py-2 flex flex-wrap items-center gap-1.5 text-xs shrink-0">
       <button data-preset="all" class="preset-btn px-2.5 py-1 rounded-md border border-[var(--card-border)] font-medium transition">1. Toàn cảnh (13 KH)</button>
       <button data-preset="n1" class="preset-btn px-2.5 py-1 rounded-md border border-[var(--card-border)] font-medium transition">2. Mạng lưới N1 (TRAN VAN A)</button>
       <button data-preset="org" class="preset-btn px-2.5 py-1 rounded-md border border-[var(--card-border)] font-medium transition">3. Tổ chức &amp; Phân giao</button>
-      <button data-preset="risk" class="preset-btn px-2.5 py-1 rounded-md border border-[var(--card-border)] font-medium transition">4. Rủi ro chéo (Connected Risk)</button>
+      <button data-preset="risk" class="preset-btn px-2.5 py-1 rounded-md border border-[var(--card-border)] font-medium transition">4. Rủi ro chéo</button>
       <button data-preset="collateral" class="preset-btn px-2.5 py-1 rounded-md border border-[var(--card-border)] font-medium transition">5. Tập trung TSBĐ</button>
       <button data-preset="workflow" class="preset-btn px-2.5 py-1 rounded-md border border-[var(--card-border)] font-medium transition">6. Chuỗi SLA &amp; Version</button>
     </div>
-  </header>
 
-  <!-- Filter Bar -->
-  <div class="border-b border-[var(--card-border)] bg-[var(--content)] px-3 py-2 flex flex-wrap items-center gap-2 text-xs shrink-0">
-    <input id="searchBox" type="search" placeholder="Tìm CIF, tên KH, TSBĐ, user..." class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] w-52 focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+    <div class="border-b border-[var(--card-border)] bg-[var(--content)] px-3 py-2 flex flex-wrap items-center gap-2 text-xs shrink-0">
+      <input id="searchBox" type="search" placeholder="Tìm CIF, tên KH, TSBĐ, user..." class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] w-48 focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
 
-    <select id="debtFilter" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
-      <option value="all">Tất cả nhóm nợ</option>
-      <option value="1">Nhóm 1 (Nợ thông thường)</option>
-      <option value="345">Nhóm 3–5 (Nợ quá hạn)</option>
-    </select>
+      <select id="debtFilter" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
+        <option value="all">Tất cả nhóm nợ</option>
+        <option value="1">Nhóm 1 (Nợ thông thường)</option>
+        <option value="345">Nhóm 3–5 (Nợ quá hạn)</option>
+      </select>
 
-    <div id="legendFilters" class="flex flex-wrap items-center gap-1.5"></div>
+      <select id="layoutMode" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium">
+        <option value="auto">Bố cục: Tự động theo mẫu</option>
+        <option value="force">Force-Directed (Lực đẩy)</option>
+        <option value="radial">Radial (Tâm – Tia)</option>
+        <option value="dag">DAG (Phân cấp Trái → Phải)</option>
+        <option value="swimlane">Swimlane (Phân cột thực thể)</option>
+      </select>
 
-    <div class="ml-auto flex items-center gap-1.5">
-      <button id="relayoutBtn" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition">Sắp xếp lại</button>
-      <button id="resetZoomBtn" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition">Reset Zoom</button>
+      <div id="legendFilters" class="flex flex-wrap items-center gap-1.5"></div>
+
+      <div class="ml-auto flex items-center gap-1.5">
+        <button id="relayoutBtn" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition">Sắp xếp lại</button>
+        <button id="resetZoomBtn" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition">Reset Zoom</button>
+      </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
+      <div class="relative flex-1 min-h-[320px] bg-[var(--background)] overflow-hidden">
+        <svg id="graphSvg" class="w-full h-full block touch-none">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="18" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--muted-foreground)" opacity="0.65"></path>
+            </marker>
+          </defs>
+          <g id="viewport">
+            <g id="guidesLayer"></g>
+            <g id="edgesLayer"></g>
+            <g id="edgeLabelsLayer"></g>
+            <g id="nodesLayer"></g>
+          </g>
+        </svg>
+
+        <div class="absolute bottom-2.5 left-3 text-xs text-[var(--muted-foreground)] bg-[var(--card)]/90 border border-[var(--card-border)] px-2.5 py-1 rounded-md pointer-events-none">
+          Kéo node để ghim · Cuộn để zoom · Kéo nền để pan · Bấm node để xem chi tiết
+        </div>
+      </div>
+
+      <aside id="inspector" class="w-full md:w-80 border-t md:border-t-0 md:border-l border-[var(--card-border)] bg-[var(--card)] p-3 overflow-y-auto shrink-0 text-xs space-y-3">
+        <div class="text-[var(--muted-foreground)]">
+          Chọn một node trên đồ thị để xem thuộc tính và các cạnh liên kết (từ dữ liệu mẫu trong <code class="font-mono">index.html</code>).
+        </div>
+      </aside>
     </div>
   </div>
 
-  <!-- Main Workspace -->
-  <div class="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
-    <!-- Graph Canvas -->
-    <div class="relative flex-1 min-h-[320px] bg-[var(--background)] overflow-hidden">
-      <svg id="graphSvg" class="w-full h-full block touch-none">
-        <defs>
-          <marker id="arrow" viewBox="0 0 10 10" refX="18" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--muted-foreground)" opacity="0.65"></path>
-          </marker>
-        </defs>
-        <g id="viewport">
-          <g id="edgesLayer"></g>
-          <g id="edgeLabelsLayer"></g>
-          <g id="nodesLayer"></g>
-        </g>
-      </svg>
-
-      <!-- Hint -->
-      <div class="absolute bottom-2.5 left-3 text-xs text-[var(--muted-foreground)] bg-[var(--card)]/90 border border-[var(--card-border)] px-2.5 py-1 rounded-md pointer-events-none">
-        Kéo node để ghim · Cuộn để zoom · Kéo nền để pan · Bấm node để xem chi tiết
+  <!-- VIEW 2: SANKEY -->
+  <div id="view-sankey" class="hidden flex-1 min-h-0 flex flex-col overflow-hidden">
+    <div class="border-b border-[var(--card-border)] bg-[var(--content)] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+      <div class="text-[var(--muted-foreground)]">Luồng danh mục 200 KH: <strong>ĐVKD → Nhóm nợ → Trạng thái hồ sơ</strong> (rê chuột lên dải băng để xem chi tiết)</div>
+      <div class="flex items-center gap-1.5">
+        <button data-sankey-metric="count" class="sankey-metric-btn px-2.5 py-1 rounded-md border font-medium">Theo số KH (200 KH)</button>
+        <button data-sankey-metric="debt" class="sankey-metric-btn px-2.5 py-1 rounded-md border font-medium">Theo dư nợ (tỷ đồng)</button>
       </div>
     </div>
+    <div class="flex-1 min-h-0 p-4 overflow-auto flex items-center justify-center relative">
+      <svg id="sankeySvg" class="w-full max-w-5xl h-[520px] bg-[var(--card)] border border-[var(--card-border)] rounded-lg"></svg>
+      <div id="sankeyTip" class="hidden fixed z-50 pointer-events-none bg-[var(--foreground)] text-white text-xs px-2.5 py-1.5 rounded shadow-lg"></div>
+    </div>
+  </div>
 
-    <!-- Inspector Panel -->
-    <aside id="inspector" class="w-full md:w-80 border-t md:border-t-0 md:border-l border-[var(--card-border)] bg-[var(--card)] p-3 overflow-y-auto shrink-0 text-xs space-y-3">
-      <div class="text-[var(--muted-foreground)]">
-        Chọn một node trên đồ thị để xem thuộc tính và các cạnh liên kết (từ dữ liệu mẫu trong <code class="font-mono">index.html</code>).
+  <!-- VIEW 3: ADJACENCY MATRIX -->
+  <div id="view-matrix" class="hidden flex-1 min-h-0 flex flex-col overflow-hidden">
+    <div class="border-b border-[var(--card-border)] bg-[var(--content)] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+      <div class="text-[var(--muted-foreground)]">Ma trận kề giữa các đối tượng (không bao giờ rối dây khi nhiều node)</div>
+      <div class="flex items-center gap-1.5">
+        <button data-matrix-mode="sla" class="matrix-mode-btn px-2.5 py-1 rounded-md border font-medium">Maker × Checker1 (Từ chối / Quá hạn)</button>
+        <button data-matrix-mode="cust" class="matrix-mode-btn px-2.5 py-1 rounded-md border font-medium">KH × TSBĐ &amp; Liên quan (13 KH)</button>
       </div>
-    </aside>
+    </div>
+    <div class="flex-1 min-h-0 p-4 overflow-auto flex flex-col md:flex-row gap-4 items-start justify-center">
+      <div id="matrixWrap" class="bg-[var(--card)] border border-[var(--card-border)] rounded-lg p-4 overflow-auto max-w-full"></div>
+      <div id="matrixDetail" class="w-full md:w-72 bg-[var(--card)] border border-[var(--card-border)] rounded-lg p-3 text-xs space-y-2 shrink-0">
+        <div class="font-semibold text-[var(--primary)]">Chi tiết ô ma trận</div>
+        <div class="text-[var(--muted-foreground)]">Rê hoặc bấm vào một ô có màu trên ma trận để xem chi tiết quan hệ.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 4: TREEMAP -->
+  <div id="view-treemap" class="hidden flex-1 min-h-0 flex flex-col overflow-hidden">
+    <div class="border-b border-[var(--card-border)] bg-[var(--content)] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+      <div class="text-[var(--muted-foreground)]">Treemap phân cấp <strong>ĐVKD → Khách hàng</strong> — diện tích tỷ lệ với <strong>Dư nợ (tỷ đồng)</strong>, màu theo <strong>Nhóm nợ</strong></div>
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm inline-block" style="background:#0f766e"></span> Nhóm 1</span>
+        <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm inline-block" style="background:#d97706"></span> Nhóm 3</span>
+        <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm inline-block" style="background:#ea580c"></span> Nhóm 4</span>
+        <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm inline-block" style="background:#b42318"></span> Nhóm 5</span>
+      </div>
+    </div>
+    <div class="flex-1 min-h-0 p-4 overflow-auto flex items-center justify-center relative">
+      <svg id="treemapSvg" class="w-full max-w-5xl h-[520px] bg-[var(--card)] border border-[var(--card-border)] rounded-lg"></svg>
+      <div id="treemapTip" class="hidden fixed z-50 pointer-events-none bg-[var(--foreground)] text-white text-xs px-2.5 py-1.5 rounded shadow-lg"></div>
+    </div>
+  </div>
+
+  <!-- VIEW 5: CHORD -->
+  <div id="view-chord" class="hidden flex-1 min-h-0 flex flex-col overflow-hidden">
+    <div class="border-b border-[var(--card-border)] bg-[var(--content)] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+      <div class="text-[var(--muted-foreground)]">Chord Diagram: Mức độ liên thông chéo giữa <strong>ĐVKD – Nhóm nợ – Trạng thái xử lý</strong> (rê chuột lên cung hoặc dải nối)</div>
+    </div>
+    <div class="flex-1 min-h-0 p-4 overflow-auto flex flex-col md:flex-row items-center justify-center gap-6">
+      <svg id="chordSvg" class="w-[460px] h-[460px] max-w-full shrink-0"></svg>
+      <div id="chordInfo" class="w-full md:w-72 bg-[var(--card)] border border-[var(--card-border)] rounded-lg p-3 text-xs space-y-2">
+        <div class="font-semibold text-[var(--primary)]">Thông tin cung liên kết</div>
+        <div class="text-[var(--muted-foreground)]">Rê chuột lên một nhóm hoặc một dải cung ở giữa để làm nổi các kết nối liên quan.</div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -351,10 +432,197 @@
       state.edges = activeEdges;
       document.getElementById('statsBadge').textContent = `${activeNodes.length} nodes · ${activeEdges.length} edges`;
       renderSvg();
-      // Warm-up layout synchronously so it starts well-spaced, then fit to viewport
-      warmupSim(140);
-      fitToView();
-      startSim(0.35);
+      applySelectedLayout();
+    }
+
+    function resolveLayoutMode() {
+      const sel = document.getElementById('layoutMode').value;
+      if (sel !== 'auto') return sel;
+      if (state.preset === 'n1') return 'radial';
+      if (state.preset === 'org' || state.preset === 'workflow') return 'dag';
+      if (state.preset === 'collateral') return 'swimlane';
+      return 'force';
+    }
+
+    function applySelectedLayout() {
+      if (rafId) cancelAnimationFrame(rafId);
+      document.getElementById('guidesLayer').innerHTML = '';
+      const mode = resolveLayoutMode();
+      if (mode === 'radial') {
+        applyRadialLayout();
+        fitToView();
+      } else if (mode === 'dag') {
+        applyDagLayout();
+        fitToView();
+      } else if (mode === 'swimlane') {
+        applySwimlaneLayout();
+        fitToView();
+      } else {
+        warmupSim(140);
+        fitToView();
+        startSim(0.35);
+      }
+    }
+
+    function applyRadialLayout() {
+      const nodes = state.nodes, edges = state.edges;
+      if (!nodes.length) return;
+      const svg = document.getElementById('graphSvg');
+      const rect = svg.getBoundingClientRect();
+      const cx = (rect.width || 700) / 2, cy = (rect.height || 500) / 2;
+
+      // Pick center node: Customer first, else highest degree
+      const deg = new Map(nodes.map(n => [n.id, 0]));
+      edges.forEach(e => { deg.set(e.source, (deg.get(e.source) || 0) + 1); deg.set(e.target, (deg.get(e.target) || 0) + 1); });
+      const center = nodes.find(n => n.type === 'Customer') || [...nodes].sort((a, b) => deg.get(b.id) - deg.get(a.id))[0];
+
+      // BFS hops (undirected)
+      const adj = new Map(nodes.map(n => [n.id, []]));
+      edges.forEach(e => { adj.get(e.source)?.push(e.target); adj.get(e.target)?.push(e.source); });
+      const hop = new Map([[center.id, 0]]);
+      const q = [center.id];
+      while (q.length) {
+        const cur = q.shift();
+        for (const nb of (adj.get(cur) || [])) {
+          if (!hop.has(nb)) { hop.set(nb, hop.get(cur) + 1); q.push(nb); }
+        }
+      }
+      nodes.forEach(n => { if (!hop.has(n.id)) hop.set(n.id, 2); });
+
+      const rings = new Map();
+      nodes.forEach(n => {
+        const h = hop.get(n.id);
+        if (!rings.has(h)) rings.set(h, []);
+        rings.get(h).push(n);
+      });
+
+      const guides = document.getElementById('guidesLayer');
+      rings.forEach((arr, h) => {
+        if (h === 0) {
+          arr[0].x = cx; arr[0].y = cy; arr[0].fixed = true;
+          return;
+        }
+        const r = h * 195;
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', cx); circle.setAttribute('cy', cy); circle.setAttribute('r', r);
+        circle.setAttribute('fill', 'none'); circle.setAttribute('stroke', 'var(--border)');
+        circle.setAttribute('stroke-dasharray', '4 4'); circle.setAttribute('stroke-width', '1.2');
+        guides.appendChild(circle);
+
+        const lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        lbl.setAttribute('x', cx); lbl.setAttribute('y', cy - r - 6);
+        lbl.setAttribute('text-anchor', 'middle'); lbl.setAttribute('font-size', '11');
+        lbl.setAttribute('fill', 'var(--muted-foreground)');
+        lbl.textContent = `${h}-hop`;
+        guides.appendChild(lbl);
+
+        arr.forEach((n, i) => {
+          const ang = -Math.PI / 2 + (i / arr.length) * Math.PI * 2;
+          n.x = cx + Math.cos(ang) * r;
+          n.y = cy + Math.sin(ang) * r;
+          n.fixed = true;
+        });
+      });
+      updatePositions(new Map(nodes.map(n => [n.id, n])));
+    }
+
+    function applyDagLayout() {
+      const nodes = state.nodes, edges = state.edges;
+      if (!nodes.length) return;
+      const svg = document.getElementById('graphSvg');
+      const rect = svg.getBoundingClientRect();
+      const cy = (rect.height || 500) / 2;
+
+      const inDeg = new Map(nodes.map(n => [n.id, 0]));
+      const out = new Map(nodes.map(n => [n.id, []]));
+      edges.forEach(e => { out.get(e.source)?.push(e.target); inDeg.set(e.target, (inDeg.get(e.target) || 0) + 1); });
+
+      const depth = new Map();
+      const q = nodes.filter(n => inDeg.get(n.id) === 0).map(n => n.id);
+      if (!q.length) q.push(nodes[0].id);
+      q.forEach(id => depth.set(id, 0));
+
+      let guard = 0;
+      while (q.length && guard++ < nodes.length * 4) {
+        const u = q.shift();
+        const d = depth.get(u) || 0;
+        for (const v of (out.get(u) || [])) {
+          if ((depth.get(v) ?? -1) < d + 1 && d + 1 <= nodes.length) {
+            depth.set(v, d + 1);
+            q.push(v);
+          }
+        }
+      }
+      nodes.forEach(n => { if (!depth.has(n.id)) depth.set(n.id, 0); });
+
+      const cols = new Map();
+      nodes.forEach(n => {
+        const d = depth.get(n.id);
+        if (!cols.has(d)) cols.set(d, []);
+        cols.get(d).push(n);
+      });
+
+      const colGap = 230, rowGap = 92;
+      const guides = document.getElementById('guidesLayer');
+      Array.from(cols.keys()).sort((a, b) => a - b).forEach(d => {
+        const arr = cols.get(d);
+        const x = 120 + d * colGap;
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', x); line.setAttribute('x2', x);
+        line.setAttribute('y1', cy - ((arr.length - 1) * rowGap) / 2 - 45);
+        line.setAttribute('y2', cy + ((arr.length - 1) * rowGap) / 2 + 45);
+        line.setAttribute('stroke', 'var(--border)'); line.setAttribute('stroke-dasharray', '3 3');
+        guides.appendChild(line);
+
+        arr.forEach((n, i) => {
+          n.x = x;
+          n.y = cy + (i - (arr.length - 1) / 2) * rowGap;
+          n.fixed = true;
+        });
+      });
+      updatePositions(new Map(nodes.map(n => [n.id, n])));
+    }
+
+    function applySwimlaneLayout() {
+      const nodes = state.nodes;
+      if (!nodes.length) return;
+      const svg = document.getElementById('graphSvg');
+      const rect = svg.getBoundingClientRect();
+      const cy = (rect.height || 500) / 2;
+
+      const laneOf = t => {
+        if (t === 'Customer' || t === 'Unit') return 0;
+        if (t === 'Loan' || t === 'RelatedPerson' || t === 'User') return 1;
+        return 2;
+      };
+      const laneTitles = ['Khách hàng / ĐVKD', 'Khoản vay / Người LQ / Cán bộ', 'TSBĐ / DN liên quan / SLA'];
+      const lanes = [[], [], []];
+      nodes.forEach(n => lanes[laneOf(n.type)].push(n));
+
+      const guides = document.getElementById('guidesLayer');
+      const colGap = 280, rowGap = 95;
+      let colIdx = 0;
+      lanes.forEach((arr, li) => {
+        if (!arr.length) return;
+        const x = 140 + colIdx * colGap;
+        colIdx++;
+        const hdr = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        hdr.setAttribute('x', x);
+        hdr.setAttribute('y', cy - ((arr.length - 1) * rowGap) / 2 - 52);
+        hdr.setAttribute('text-anchor', 'middle');
+        hdr.setAttribute('font-size', '12');
+        hdr.setAttribute('font-weight', '600');
+        hdr.setAttribute('fill', 'var(--primary)');
+        hdr.textContent = laneTitles[li];
+        guides.appendChild(hdr);
+
+        arr.forEach((n, i) => {
+          n.x = x;
+          n.y = cy + (i - (arr.length - 1) / 2) * rowGap;
+          n.fixed = true;
+        });
+      });
+      updatePositions(new Map(nodes.map(n => [n.id, n])));
     }
 
     // =========================================================================
@@ -691,21 +959,372 @@
       state.debtFilter = e.target.value;
       buildGraph();
     });
+    document.getElementById('layoutMode').addEventListener('change', () => {
+      state.nodes.forEach(n => { n.fixed = false; });
+      applySelectedLayout();
+    });
     document.getElementById('searchBox').addEventListener('input', e => {
       state.search = e.target.value;
       buildGraph();
     });
     document.getElementById('relayoutBtn').addEventListener('click', () => {
       state.nodes.forEach(n => { n.fixed = false; });
-      warmupSim(140);
-      fitToView();
-      startSim(0.35);
+      applySelectedLayout();
     });
     document.getElementById('resetZoomBtn').addEventListener('click', () => {
       fitToView();
     });
 
+    // =========================================================================
+    // VIZ TABS SWITCHER & 4 NON-NODE-LINK VISUALIZATIONS
+    // =========================================================================
+    let currentViz = 'network';
+    let sankeyMetric = 'count';
+    let matrixMode = 'sla';
+
+    function switchVizTab(viz) {
+      currentViz = viz;
+      ['network', 'sankey', 'matrix', 'treemap', 'chord'].forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        el.classList.toggle('hidden', v !== viz);
+        el.classList.toggle('flex', v === viz);
+      });
+      document.querySelectorAll('.viz-tab').forEach(b => {
+        const on = b.dataset.viz === viz;
+        b.className = `viz-tab px-3 py-1.5 rounded-md font-semibold transition ${on ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:bg-[var(--secondary)]'}`;
+      });
+      document.getElementById('statsBadge').classList.toggle('hidden', viz !== 'network');
+      if (viz === 'sankey') renderSankey();
+      if (viz === 'matrix') renderMatrix();
+      if (viz === 'treemap') renderTreemap();
+      if (viz === 'chord') renderChord();
+    }
+
+    document.querySelectorAll('.viz-tab').forEach(b => b.addEventListener('click', () => switchVizTab(b.dataset.viz)));
+
+    // --- 2. SANKEY DIAGRAM (200 KH: ĐVKD -> Nhóm nợ -> Trạng thái) ---
+    function renderSankey() {
+      const svg = document.getElementById('sankeySvg');
+      const W = 960, H = 500;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+      const nodes = [
+        // Col 0: ĐVKD (tổng 200 KH từ v1.16.1)
+        { id: 'u1000', col: 0, label: 'CN Tân Bình (147 KH)', color: '#1f4e79' },
+        { id: 'u2000', col: 0, label: 'CN Quận 1 (53 KH)', color: '#2e75b6' },
+        // Col 1: Nhóm nợ
+        { id: 'g1', col: 1, label: 'Nhóm 1 (Thông thường)', color: '#0f766e' },
+        { id: 'g3', col: 1, label: 'Nhóm 3 (Dưới tiêu chuẩn)', color: '#d97706' },
+        { id: 'g4', col: 1, label: 'Nhóm 4 (Nghi ngờ)', color: '#ea580c' },
+        { id: 'g5', col: 1, label: 'Nhóm 5 (Có khả năng mất vốn)', color: '#b42318' },
+        // Col 2: Trạng thái
+        { id: 'sNEW', col: 2, label: 'NEW (Chờ tiếp nhận)', color: '#64748b' },
+        { id: 'sDRAFT', col: 2, label: 'DRAFT (Đang cập nhật)', color: '#2e75b6' },
+        { id: 'sPENDING', col: 2, label: 'PENDING (Chờ duyệt)', color: '#7c3aed' },
+        { id: 'sRETURNED', col: 2, label: 'RETURNED (Từ chối)', color: '#b42318' },
+        { id: 'sAPPROVED', col: 2, label: 'APPROVED (Đã duyệt)', color: '#1e7e34' }
+      ];
+
+      const links = (sankeyMetric === 'count') ? [
+        ['u1000', 'g1', 52], ['u1000', 'g3', 38], ['u1000', 'g4', 31], ['u1000', 'g5', 26],
+        ['u2000', 'g1', 18], ['u2000', 'g3', 14], ['u2000', 'g4', 11], ['u2000', 'g5', 10],
+        ['g1', 'sNEW', 8], ['g1', 'sDRAFT', 26], ['g1', 'sPENDING', 14], ['g1', 'sRETURNED', 4], ['g1', 'sAPPROVED', 18],
+        ['g3', 'sNEW', 6], ['g3', 'sDRAFT', 18], ['g3', 'sPENDING', 11], ['g3', 'sRETURNED', 6], ['g3', 'sAPPROVED', 11],
+        ['g4', 'sNEW', 4], ['g4', 'sDRAFT', 15], ['g4', 'sPENDING', 9],  ['g4', 'sRETURNED', 5], ['g4', 'sAPPROVED', 9],
+        ['g5', 'sNEW', 3], ['g5', 'sDRAFT', 12], ['g5', 'sPENDING', 8],  ['g5', 'sRETURNED', 5], ['g5', 'sAPPROVED', 8]
+      ] : [
+        ['u1000', 'g1', 128], ['u1000', 'g3', 72], ['u1000', 'g4', 94], ['u1000', 'g5', 110],
+        ['u2000', 'g1', 42],  ['u2000', 'g3', 28], ['u2000', 'g4', 35], ['u2000', 'g5', 46],
+        ['g1', 'sNEW', 12], ['g1', 'sDRAFT', 78], ['g1', 'sPENDING', 32], ['g1', 'sRETURNED', 8],  ['g1', 'sAPPROVED', 40],
+        ['g3', 'sNEW', 9],  ['g3', 'sDRAFT', 36], ['g3', 'sPENDING', 22], ['g3', 'sRETURNED', 11], ['g3', 'sAPPROVED', 22],
+        ['g4', 'sNEW', 11], ['g4', 'sDRAFT', 45], ['g4', 'sPENDING', 29], ['g4', 'sRETURNED', 16], ['g4', 'sAPPROVED', 28],
+        ['g5', 'sNEW', 10], ['g5', 'sDRAFT', 54], ['g5', 'sPENDING', 38], ['g5', 'sRETURNED', 21], ['g5', 'sAPPROVED', 33]
+      ];
+
+      const unitLabel = sankeyMetric === 'count' ? 'KH' : 'tỷ';
+      const byId = new Map(nodes.map(n => [n.id, { ...n, inV: 0, outV: 0 }]));
+      links.forEach(([s, t, v]) => { byId.get(s).outV += v; byId.get(t).inV += v; });
+      byId.forEach(n => { n.val = Math.max(n.inV, n.outV); });
+
+      const colX = [50, 420, 770];
+      const padY = 16, topY = 30, usableH = H - 60, nodeW = 18;
+      [0, 1, 2].forEach(c => {
+        const arr = Array.from(byId.values()).filter(n => n.col === c);
+        const tot = arr.reduce((a, b) => a + b.val, 0);
+        const scale = (usableH - (arr.length - 1) * padY) / Math.max(1, tot);
+        let y = topY;
+        arr.forEach(n => {
+          n.x = colX[c]; n.y = y; n.h = Math.max(14, n.val * scale);
+          n.outOff = 0; n.inOff = 0;
+          y += n.h + padY;
+        });
+      });
+
+      const scaleGlobal = byId.get('u1000').h / byId.get('u1000').val;
+      let html = '';
+      links.forEach(([sid, tid, v]) => {
+        const s = byId.get(sid), t = byId.get(tid);
+        const lh = Math.max(2, v * scaleGlobal);
+        const y0 = s.y + s.outOff + lh / 2;
+        const y1 = t.y + t.inOff + lh / 2;
+        s.outOff += lh; t.inOff += lh;
+        const x0 = s.x + nodeW, x1 = t.x, mx = (x0 + x1) / 2;
+        html += `<path d="M ${x0} ${y0} C ${mx} ${y0}, ${mx} ${y1}, ${x1} ${y1}" fill="none" stroke="${s.color}" stroke-opacity="0.28" stroke-width="${lh}" class="sankey-link transition-opacity cursor-pointer" data-info="${s.label} → ${t.label}: ${v} ${unitLabel}"/>`;
+      });
+
+      byId.forEach(n => {
+        html += `<rect x="${n.x}" y="${n.y}" width="${nodeW}" height="${n.h}" rx="3" fill="${n.color}"></rect>`;
+        const tx = n.col === 2 ? n.x - 8 : n.x + nodeW + 8;
+        const anchor = n.col === 2 ? 'end' : 'start';
+        html += `<text x="${tx}" y="${n.y + n.h / 2 + 4}" text-anchor="${anchor}" font-size="12" font-weight="500" fill="var(--foreground)">${n.label} (${n.val} ${unitLabel})</text>`;
+      });
+      svg.innerHTML = html;
+
+      const tip = document.getElementById('sankeyTip');
+      svg.querySelectorAll('.sankey-link').forEach(p => {
+        p.addEventListener('mouseenter', e => {
+          p.setAttribute('stroke-opacity', '0.68');
+          tip.textContent = p.dataset.info;
+          tip.classList.remove('hidden');
+        });
+        p.addEventListener('mousemove', e => {
+          tip.style.left = (e.clientX + 12) + 'px';
+          tip.style.top = (e.clientY - 24) + 'px';
+        });
+        p.addEventListener('mouseleave', () => {
+          p.setAttribute('stroke-opacity', '0.28');
+          tip.classList.add('hidden');
+        });
+      });
+
+      document.querySelectorAll('.sankey-metric-btn').forEach(b => {
+        const on = b.dataset.sankeyMetric === sankeyMetric;
+        b.className = `sankey-metric-btn px-2.5 py-1 rounded-md border font-medium ${on ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] border-[var(--border)]'}`;
+      });
+    }
+
+    document.querySelectorAll('.sankey-metric-btn').forEach(b => b.addEventListener('click', () => {
+      sankeyMetric = b.dataset.sankeyMetric;
+      renderSankey();
+    }));
+
+    // --- 3. ADJACENCY MATRIX / HEATMAP ---
+    function renderMatrix() {
+      const wrap = document.getElementById('matrixWrap');
+      const detail = document.getElementById('matrixDetail');
+
+      if (matrixMode === 'sla') {
+        const makers = ['nghia.dt02', 'lan.pt', 'khoa.vd', 'an.lt'];
+        const checkers = ['hung.cm', 'thao.nt', 'minh.nv', 'quan.ph', 'tuan.pq'];
+        const cells = {
+          'nghia.dt02|hung.cm': { count: 28, returned: 5, late: 4, note: 'ĐVKD 1000 · Team Cao Minh Hùng' },
+          'nghia.dt02|minh.nv': { count: 12, returned: 1, late: 2, note: 'ĐVKD 1000 · Checker2 duyệt chéo' },
+          'lan.pt|hung.cm':     { count: 22, returned: 4, late: 3, note: 'ĐVKD 1000 · Chuyên KHDN' },
+          'khoa.vd|thao.nt':    { count: 24, returned: 2, late: 1, note: 'ĐVKD 1000 · Chuyên KHCN' },
+          'khoa.vd|minh.nv':    { count: 9,  returned: 1, late: 1, note: 'ĐVKD 1000 · Checker2' },
+          'an.lt|quan.ph':      { count: 35, returned: 6, late: 7, note: 'ĐVKD 2000 · Team Phạm Hồng Quân' },
+          'an.lt|tuan.pq':      { count: 18, returned: 2, late: 3, note: 'ĐVKD 2000 · Checker2' }
+        };
+        let html = `<table class="border-collapse text-xs"><thead><tr><th class="p-2 text-left text-[var(--muted-foreground)]">Maker \\ Checker</th>${checkers.map(c => `<th class="p-2 text-center font-mono">${c}</th>`).join('')}</tr></thead><tbody>`;
+        makers.forEach(m => {
+          html += `<tr><td class="p-2 font-mono font-medium border-t border-[var(--card-border)]">${m}</td>`;
+          checkers.forEach(c => {
+            const d = cells[`${m}|${c}`];
+            if (!d) {
+              html += `<td class="p-1 border-t border-[var(--card-border)]"><div class="w-16 h-11 rounded bg-[var(--background)] flex items-center justify-center text-[var(--placeholder)]">—</div></td>`;
+            } else {
+              const alpha = Math.min(0.9, 0.18 + d.returned * 0.11);
+              html += `<td class="p-1 border-t border-[var(--card-border)]"><button class="mx-cell w-16 h-11 rounded flex flex-col items-center justify-center font-mono transition hover:ring-2 hover:ring-[var(--primary)]" style="background:rgba(180,35,24,${alpha});color:${alpha > 0.45 ? '#fff' : 'var(--foreground)'}" data-title="${m} → ${c}" data-body="Tổng: ${d.count} HS · Từ chối: ${d.returned} · Trễ SLA: ${d.late}<br>${d.note}"><span class="font-bold">${d.returned} TC</span><span class="text-[11px] opacity-90">${d.count} HS</span></button></td>`;
+            }
+          });
+          html += `</tr>`;
+        });
+        html += `</tbody></table>`;
+        wrap.innerHTML = html;
+      } else {
+        const cols = ['TS-0701', 'TS-0001', 'TS-0002', 'TS-0101', 'TS-0201', 'TS-0401', 'LQ: Vợ', 'DNLQ: XXXX'];
+        const rows = CUSTOMERS.slice(0, 7).concat([CUSTOMERS[8], CUSTOMERS[12]]);
+        let html = `<table class="border-collapse text-xs"><thead><tr><th class="p-2 text-left text-[var(--muted-foreground)]">Khách hàng</th>${cols.map(c => `<th class="p-1.5 text-center font-mono">${c}</th>`).join('')}</tr></thead><tbody>`;
+        rows.forEach(r => {
+          html += `<tr><td class="p-1.5 font-medium border-t border-[var(--card-border)] whitespace-nowrap">${r.name}</td>`;
+          cols.forEach(col => {
+            const hasTs = (r.tsbd || []).some(t => t.code === col);
+            const hasLq = col === 'LQ: Vợ' && r.lq;
+            const hasDn = col === 'DNLQ: XXXX' && r.dnlq;
+            const hit = hasTs || hasLq || hasDn;
+            const bg = hasTs ? 'var(--chart-3)' : hasLq ? 'var(--chart-5)' : hasDn ? 'var(--chart-2)' : 'var(--background)';
+            html += `<td class="p-1 border-t border-[var(--card-border)] text-center">${hit ? `<button class="mx-cell w-14 h-8 rounded text-white font-semibold" style="background:${bg}" data-title="${r.name} ↔ ${col}" data-body="CIF: ${r.cif} · Nhóm nợ ${r.dg} · Dư nợ ${r.debtTy} tỷ">✓</button>` : `<div class="w-14 h-8 rounded bg-[var(--background)]"></div>`}</td>`;
+          });
+          html += `</tr>`;
+        });
+        html += `</tbody></table>`;
+        wrap.innerHTML = html;
+      }
+
+      wrap.querySelectorAll('.mx-cell').forEach(btn => {
+        btn.addEventListener('click', () => {
+          detail.innerHTML = `<div class="font-semibold text-[var(--primary)]">${btn.dataset.title}</div><div class="text-[var(--foreground)] leading-relaxed">${btn.dataset.body}</div>`;
+        });
+      });
+      document.querySelectorAll('.matrix-mode-btn').forEach(b => {
+        const on = b.dataset.matrixMode === matrixMode;
+        b.className = `matrix-mode-btn px-2.5 py-1 rounded-md border font-medium ${on ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] border-[var(--border)]'}`;
+      });
+    }
+
+    document.querySelectorAll('.matrix-mode-btn').forEach(b => b.addEventListener('click', () => {
+      matrixMode = b.dataset.matrixMode;
+      renderMatrix();
+    }));
+
+    // --- 4. TREEMAP (Dư nợ theo ĐVKD -> KH) ---
+    function renderTreemap() {
+      const svg = document.getElementById('treemapSvg');
+      const W = 960, H = 500;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+      const dgColor = dg => dg <= 1 ? '#0f766e' : dg === 3 ? '#d97706' : dg === 4 ? '#ea580c' : '#b42318';
+      const byUnit = [
+        { name: 'CN Tân Bình (1000)', items: CUSTOMERS.filter(c => c.unit === '1000').sort((a, b) => b.debtTy - a.debtTy) },
+        { name: 'CN Quận 1 (2000)', items: CUSTOMERS.filter(c => c.unit === '2000').sort((a, b) => b.debtTy - a.debtTy) }
+      ];
+      const totalDebt = CUSTOMERS.reduce((a, b) => a + b.debtTy, 0);
+
+      function layoutSlice(items, x, y, w, h, horizontal) {
+        const tot = items.reduce((a, b) => a + b.debtTy, 0) || 1;
+        let off = 0;
+        return items.map(it => {
+          const ratio = it.debtTy / tot;
+          const rect = horizontal
+            ? { item: it, x: x + off, y, w: w * ratio, h }
+            : { item: it, x, y: y + off, w, h: h * ratio };
+          off += horizontal ? w * ratio : h * ratio;
+          return rect;
+        });
+      }
+
+      let html = '';
+      let ux = 8;
+      const pad = 8, innerH = H - pad * 2;
+      byUnit.forEach(u => {
+        const uDebt = u.items.reduce((a, b) => a + b.debtTy, 0);
+        const uw = (W - pad * 3) * (uDebt / totalDebt);
+        html += `<rect x="${ux}" y="${pad}" width="${uw}" height="${innerH}" rx="6" fill="var(--secondary)" stroke="var(--card-border)"></rect>`;
+        html += `<text x="${ux + 10}" y="${pad + 20}" font-size="12" font-weight="600" fill="var(--primary)">${u.name} (${uDebt.toFixed(1)} tỷ)</text>`;
+
+        // Split top 2 big items vs rest for clean visual blocks
+        const boxX = ux + 6, boxY = pad + 28, boxW = uw - 12, boxH = innerH - 34;
+        const first = u.items.slice(0, 2);
+        const rest = u.items.slice(2);
+        const firstSum = first.reduce((a, b) => a + b.debtTy, 0);
+        const topH = rest.length ? boxH * (firstSum / uDebt) : boxH;
+        const rects = [
+          ...layoutSlice(first, boxX, boxY, boxW, topH, true),
+          ...(rest.length ? layoutSlice(rest, boxX, boxY + topH, boxW, boxH - topH, true) : [])
+        ];
+
+        rects.forEach(r => {
+          const c = r.item;
+          html += `<g class="tm-cell cursor-pointer" data-info="${c.name} (${c.cif}) · Nhóm ${c.dg} · Dư nợ: ${c.debtTy} tỷ · Trạng thái: ${c.status}">
+            <rect x="${r.x + 1.5}" y="${r.y + 1.5}" width="${Math.max(2, r.w - 3)}" height="${Math.max(2, r.h - 3)}" rx="4" fill="${dgColor(c.dg)}" fill-opacity="0.88" stroke="#fff" stroke-width="1"></rect>
+            ${r.w > 75 && r.h > 36 ? `<text x="${r.x + 8}" y="${r.y + 20}" font-size="12" font-weight="600" fill="#fff">${c.name.slice(0, 18)}</text><text x="${r.x + 8}" y="${r.y + 36}" font-size="11" fill="#fff" opacity="0.9">${c.debtTy} tỷ</text>` : ''}
+          </g>`;
+        });
+        ux += uw + pad;
+      });
+      svg.innerHTML = html;
+
+      const tip = document.getElementById('treemapTip');
+      svg.querySelectorAll('.tm-cell').forEach(g => {
+        g.addEventListener('mouseenter', () => { tip.textContent = g.dataset.info; tip.classList.remove('hidden'); });
+        g.addEventListener('mousemove', e => { tip.style.left = (e.clientX + 12) + 'px'; tip.style.top = (e.clientY - 24) + 'px'; });
+        g.addEventListener('mouseleave', () => tip.classList.add('hidden'));
+      });
+    }
+
+    // --- 5. CHORD DIAGRAM (Liên thông chéo Nhóm nợ - ĐVKD - Trạng thái) ---
+    function renderChord() {
+      const svg = document.getElementById('chordSvg');
+      const W = 460, H = 460, cx = W / 2, cy = H / 2, R = 165, rIn = 148;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+      const groups = [
+        { id: 'CN Tân Bình', color: '#1f4e79' },
+        { id: 'CN Quận 1', color: '#2e75b6' },
+        { id: 'Nhóm 1', color: '#0f766e' },
+        { id: 'Nhóm 3–5', color: '#b42318' },
+        { id: 'Chờ/Từ chối', color: '#d97706' },
+        { id: 'Đã duyệt', color: '#1e7e34' }
+      ];
+      const chords = [
+        [0, 2, 52], [0, 3, 95], [1, 2, 18], [1, 3, 35],
+        [2, 4, 44], [2, 5, 26], [3, 4, 88], [3, 5, 42]
+      ];
+      const tot = new Array(groups.length).fill(0);
+      chords.forEach(([a, b, v]) => { tot[a] += v; tot[b] += v; });
+      const sumAll = tot.reduce((a, b) => a + b, 0);
+      const gap = 0.06;
+      const avail = Math.PI * 2 - gap * groups.length;
+
+      let ang = -Math.PI / 2;
+      const arcs = groups.map((g, i) => {
+        const span = (tot[i] / sumAll) * avail;
+        const a0 = ang, a1 = ang + span;
+        ang = a1 + gap;
+        return { ...g, a0, a1, off: a0, span, val: tot[i] };
+      });
+
+      const pt = (r, a) => [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+      let html = '';
+
+      // Ribbons
+      chords.forEach(([i, j, v], idx) => {
+        const A = arcs[i], B = arcs[j];
+        const da = (v / A.val) * A.span, db = (v / B.val) * B.span;
+        const a0 = A.off, a1 = A.off + da; A.off += da;
+        const b0 = B.off, b1 = B.off + db; B.off += db;
+        const [x0, y0] = pt(rIn, a0), [x1, y1] = pt(rIn, a1);
+        const [x2, y2] = pt(rIn, b0), [x3, y3] = pt(rIn, b1);
+        const d = `M ${x0} ${y0} A ${rIn} ${rIn} 0 0 1 ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2} A ${rIn} ${rIn} 0 0 1 ${x3} ${y3} Q ${cx} ${cy} ${x0} ${y0} Z`;
+        html += `<path d="${d}" fill="${A.color}" fill-opacity="0.35" stroke="${A.color}" stroke-opacity="0.5" class="chord-ribbon cursor-pointer transition-opacity" data-i="${i}" data-j="${j}" data-info="${A.id} ↔ ${B.id}: <strong>${v} hồ sơ</strong>"/>`;
+      });
+
+      // Outer arcs & labels
+      arcs.forEach((a, i) => {
+        const [x0, y0] = pt(R, a.a0), [x1, y1] = pt(R, a.a1);
+        const [xi0, yi0] = pt(rIn, a.a0), [xi1, yi1] = pt(rIn, a.a1);
+        const large = (a.a1 - a.a0) > Math.PI ? 1 : 0;
+        const d = `M ${x0} ${y0} A ${R} ${R} 0 ${large} 1 ${x1} ${y1} L ${xi1} ${yi1} A ${rIn} ${rIn} 0 ${large} 0 ${xi0} ${yi0} Z`;
+        html += `<path d="${d}" fill="${a.color}" class="chord-arc cursor-pointer" data-idx="${i}" data-info="${a.id} (tổng ${a.val} kết nối)"/>`;
+
+        const mid = (a.a0 + a.a1) / 2;
+        const [lx, ly] = pt(R + 18, mid);
+        const anchor = Math.cos(mid) >= 0 ? 'start' : 'end';
+        html += `<text x="${lx}" y="${ly + 4}" text-anchor="${anchor}" font-size="12" font-weight="600" fill="var(--foreground)">${a.id}</text>`;
+      });
+
+      svg.innerHTML = html;
+      const info = document.getElementById('chordInfo');
+      const ribbons = svg.querySelectorAll('.chord-ribbon');
+      ribbons.forEach(r => {
+        r.addEventListener('mouseenter', () => {
+          ribbons.forEach(x => x.setAttribute('fill-opacity', x === r ? '0.78' : '0.1'));
+          info.innerHTML = `<div class="font-semibold text-[var(--primary)]">Liên kết</div><div>${r.dataset.info}</div>`;
+        });
+        r.addEventListener('mouseleave', () => ribbons.forEach(x => x.setAttribute('fill-opacity', '0.35')));
+      });
+      svg.querySelectorAll('.chord-arc').forEach(a => {
+        a.addEventListener('mouseenter', () => {
+          const idx = a.dataset.idx;
+          ribbons.forEach(r => r.setAttribute('fill-opacity', (r.dataset.i === idx || r.dataset.j === idx) ? '0.72' : '0.1'));
+          info.innerHTML = `<div class="font-semibold text-[var(--primary)]">Nhóm</div><div>${a.dataset.info}</div>`;
+        });
+        a.addEventListener('mouseleave', () => ribbons.forEach(x => x.setAttribute('fill-opacity', '0.35')));
+      });
+    }
+
     renderLegend();
+    switchVizTab('network');
     document.querySelector('[data-preset="all"]').click();
   </script>
 </body>
