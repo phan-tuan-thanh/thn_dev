@@ -4,14 +4,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>THN Phase 1 – Mô phỏng luồng nghiệp vụ M3 – v1.17.7</title>
+  <title>THN Phase 1 – Mô phỏng luồng nghiệp vụ M3 – v1.17.8</title>
   <meta name="description" content="Mô phỏng tương tác luồng nghiệp vụ module M3 – THN Phase 1: xử lý hồ sơ khách hàng nợ, trang chủ, thông báo và phê duyệt.">
   <meta name="theme-color" content="#1f4e79">
   <link rel="icon" type="image/webp" href="images/logo/logo.v2-192.webp">
   <link rel="apple-touch-icon" href="images/logo/apple-touch-icon.v2.png">
   <link rel="preload" as="image" href="images/banner/banner-960.v2.webp" type="image/webp" media="(max-width:959px)">
   <link rel="preload" as="image" href="images/banner/banner.v2.webp" type="image/webp" media="(min-width:960px)">
-  <meta name="version" content="1.17.7">
+  <meta name="version" content="1.17.8">
   <meta name="build" content="2026-12-05">
   <style>
     :root {
@@ -5123,7 +5123,7 @@
   </div>
   <header>
     <h1><button type="button" class="logo-btn" data-nav="home" title="Về Trang chủ" aria-label="Về Trang chủ"><img src="images/logo/logo.v2-96.webp" alt="Logo THN" class="logo" width="44" height="44" decoding="async"></button><span>THN Phase 1 · Mô phỏng module M3</span> <button class="ver" data-panel="about"
-        title="Xem lịch sử phiên bản">v1.17.7</button></h1>
+        title="Xem lịch sử phiên bản">v1.17.8</button></h1>
     <span class="sp"></span>
     <div class="usr"><span class="who">Đăng nhập với vai trò:</span>
       <select id="userSel" class="sr" aria-hidden="true" tabindex="-1"></select><span id="userCb" class="usercb"></span>
@@ -5146,8 +5146,10 @@
   <script>
     'use strict';
     /* Phiên bản file mô phỏng – tăng khi phát hành bản mới, cập nhật cả <title>, <meta name="version"> và CHANGELOG */
-    const APP = { name: 'THN Phase 1 – Mô phỏng M3', version: '1.17.7', build: '2026-12-07', docs: 'Luồng nghiệp vụ v1.1 · HLD v1.16 · SAD v0.25 · UI-NHOM1' };
+    const APP = { name: 'THN Phase 1 – Mô phỏng M3', version: '1.17.8', build: '2026-12-07', docs: 'Luồng nghiệp vụ v1.1 · HLD v1.16 · SAD v0.25 · UI-NHOM1' };
     const CHANGELOG = [
+      { v: '1.17.8', d: '07/12/2026', items: [
+        'Thanh tiến độ trên Trang chủ trở lại mảnh khoảng 14px trên điện thoại và iPad: vùng chạm vẫn cao 44px (SAD 30.1) nhưng chỉ phần giữa được tô màu; sửa lỗi v1.17.6 làm cả 44px bị tô màu'] },
       { v: '1.17.7', d: '07/12/2026', items: [
         'Hồ sơ nợ thông thường: thay danh mục Mối quan hệ (27 quan hệ cá nhân và 15 quan hệ với tổ chức), Nguồn thu nhập (9 giá trị) và Nghề nghiệp (27 giá trị) bằng danh sách master data do nghiệp vụ cung cấp; chỉ dùng giá trị trong danh sách này',
         'Các nhãn có dấu "/" (ví dụ "Cán bộ / Công nhân viên", "KH là Cha/Cha nuôi/Cha dượng của …") được người phụ trách chấp nhận giữ nguyên, là ngoại lệ của D126; dữ liệu mẫu đổi sang giá trị mới'] },
@@ -6338,7 +6340,7 @@
     /* Thanh xếp chồng: mỗi đoạn bấm được, mở danh sách lọc theo trạng thái (+ nhân viên / ĐVKD) */
     function stackBar(a, f = '') {
       if (!a.total) return '<span class="sbar empty"></span>';
-      return `<span class="sbar" role="img" aria-label="${SEG.map(([k, l]) => `${l} ${a[k]}`).join(', ')}">${SEG.filter(([k]) => a[k]).map(([k, l, col]) => `<button type="button" class="sg-${k}" style="flex:${a[k]};background:${col}" data-seg="${k}" ${f ? `data-segf="${f}"` : ''} title="${l}: ${a[k]}" aria-label="${l}: ${a[k]}"></button>`).join('')}</span>`;
+      return `<span class="sbar" role="img" aria-label="${SEG.map(([k, l]) => `${l} ${a[k]}`).join(', ')}">${SEG.filter(([k]) => a[k]).map(([k, l, col]) => `<button type="button" class="sg-${k}" style="flex:${a[k]};background-color:${col}" data-seg="${k}" ${f ? `data-segf="${f}"` : ''} title="${l}: ${a[k]}" aria-label="${l}: ${a[k]}"></button>`).join('')}</span>`;
     }
     const segLegend = (a, f = '') => `<span class="slg">${SEG.map(([k, l, col]) => `<button type="button" class="${a[k] ? '' : 'z'}" data-seg="${k}" ${f ? `data-segf="${f}"` : ''}><em style="background:${col}"></em>${l} <b>${a[k]}</b></button>`).join('')}</span>`;
     function progRows() {
