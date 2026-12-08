@@ -9019,7 +9019,12 @@
       const x = out.length; out += `xref\n0 ${obj.length + 1}\n0000000000 65535 f \n${off.map(n => String(n).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${obj.length + 1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;
       return new Blob([out], { type: 'application/pdf' });
     }
-    function saveBlob(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 60000); }   /* iPhone: chờ người dùng xác nhận tải */
+    function isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+    /* iPhone / iPad hay mở file blob: ra xem thay vì tải: dùng bảng Chia sẻ (Lưu vào Tệp). Người dùng đóng bảng thì thôi */
+    function saveBlob(blob, name) {
+      const file = new File([blob], name, { type: blob.type });
+      if (isIOS() && navigator.canShare?.({ files: [file] })) { navigator.share({ files: [file] }).catch(() => { }); return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 60000); }   /* iPhone: chờ người dùng xác nhận tải */
     function downloadFile(c, id) {
       const x = findFile(c, id); if (!x) return;
       log(`Tải tệp ${x.name}`, c.cif); toast(`Đã tải ${x.name}. Lượt tải được ghi nhật ký.`);
@@ -11345,7 +11350,7 @@
         const c = getC(VIEW.cif), a = t.dataset.act;
         if (a === 'save') { doSave(c); render(); offerFile(c, 'nhap'); }
         if (a === 'fill') { const n = fillSample(c); toast(n ? `Đã điền mẫu ${n} trường còn trống.` : 'Không còn trường trống để điền.'); render(); }
-        if (a === 'submit') { const sent = doSubmit(c); if (sent) { toast('Đã chuyển duyệt.'); VIEW.showErr = false; render(); } offerFile(c, sent ? 'chuyenduyet' : 'chuagui'); }
+        if (a === 'submit') { if (doSubmit(c)) { toast('Đã chuyển duyệt.'); VIEW.showErr = false; render(); offerFile(c, 'chuyenduyet', true); } }
         if (a === 'approve') { if (doApprove(c)) { toast('Đã phê duyệt, tạo version ' + c.versions.length + '.'); render(); } }
         if (a === 'return') returnModal([c]);
         if (a === 'accept') { doAccept(c); toast('Đã tiếp nhận, giữ người xử lý ' + c.officer + '.'); render(); }
@@ -11361,13 +11366,13 @@
         if (a === 'export') { exportCsv(); return; }
         if (a === 'submit') {
           let ok = 0, bad = [];
-          const mine = list.filter(c => inScope(ME, c));
+          const sent = [];
           list.forEach(c => {
             if (!can.submit(ME, c)) return bad.push(`${c.cif}: không ở trạng thái / phạm vi được chuyển duyệt`);
-            if (validate(c).errs.length) return bad.push(`${c.cif}: còn trường bắt buộc`); doSubmit(c); ok++;
+            if (validate(c).errs.length) return bad.push(`${c.cif}: còn trường bắt buộc`); if (doSubmit(c)) { ok++; sent.push(c); }
           });
           toast(`Chuyển duyệt: ${ok} thành công, ${bad.length} lỗi.`, bad.length > 0); bad.slice(0, 4).forEach(m => toast(m, true)); VIEW.sel.clear(); render();
-          if (mine.length) offerFile(mine, ok === mine.length ? 'chuyenduyet' : 'chuagui');
+          if (sent.length) offerFile(sent, 'chuyenduyet', true);
         }
         if (a === 'approve') {
           let ok = 0, bad = [];
@@ -11469,20 +11474,21 @@
         ['xl/worksheets/sheet1.xml', `${H}<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="2" width="30" customWidth="1"/><col min="3" max="3" width="48" customWidth="1"/><col min="4" max="4" width="60" customWidth="1"/></cols><sheetData>${sheet}</sheetData></worksheet>`]
       ], `${ML}.sheet`);
     }
-    /* Bấm Lưu nháp / Gửi duyệt LUÔN tải .xlsx (kể cả khi chưa gửi được, hoặc không có quyền xuất – khi đó che thông tin) */
-    function offerFile(list, kind) {
+    /* Lưu nháp: chỉ hiện nút Lưu file. Chuyển duyệt thành công: tự tải. User không có quyền xuất nhận file đã che. */
+    function offerFile(list, kind, auto = false) {
       list = [].concat(list);
       const masked = c => !(c.real && can.exportPii(ME)), d = new Date(), p = n => String(n).padStart(2, '0');
       const c0 = list[0], who = list.length > 1 ? `${list.length}hoso` : masked(c0) ? maskCif(c0.cif).replace(/\*/g, 'x') : c0.cif;
       const base = `THN_${who}_${kind}_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
       const rows = () => list.flatMap((c, i) => [...(i ? [[]] : []), ...hoSoRows(c, masked(c))]);
       const save = ext => ext === 'csv' ? downloadCsv(rows(), `${base}.csv`) : saveBlob(xlsxBlob(rows()), `${base}.xlsx`);
-      save('xlsx');
-      list.forEach(c => log(`Lưu file hồ sơ · ${masked(c) ? 'che thông tin cá nhân' : 'đầy đủ thông tin cá nhân'}`, c.cif));
-      modal(`<h2>${kind === 'chuagui' ? 'Chưa gửi duyệt được – đã tạo file' : 'Đã tạo file'}</h2><p style="margin:0 0 10px;overflow-wrap:anywhere">${esc(base)}.xlsx<br><span class="mut">${kind === 'chuagui' ? 'File ghi lại thông tin hiện tại. Đóng hộp này để bổ sung trường còn thiếu. ' : ''}Điện thoại có thể hỏi xác nhận tải về. Nếu chưa thấy file, bấm "Lưu lại file".</span></p><button type="button" class="btn s" id="xCsv">Tải CSV</button>`,
-        () => { save('xlsx'); return false; }, 'Lưu lại file');
+      const logSave = () => list.forEach(c => log(`Lưu file hồ sơ · ${masked(c) ? 'che thông tin cá nhân' : 'đầy đủ thông tin cá nhân'}`, c.cif));
+      if (auto) { save('xlsx'); logSave(); }
+      let logged = auto;
+      modal(`<h2>${auto ? 'Đã chuyển duyệt – đã tạo file' : 'Đã lưu nháp'}</h2><p style="margin:0 0 10px;overflow-wrap:anywhere">${esc(base)}.xlsx<br><span class="mut">${isIOS() ? 'Trên iPhone: chọn "Lưu vào Tệp" trong bảng Chia sẻ. ' : ''}${auto ? 'Nếu chưa thấy file, bấm "Lưu lại file".' : 'Bấm "Lưu file" nếu muốn giữ một bản trên máy.'}</span></p><button type="button" class="btn s" id="xCsv">Tải CSV</button>`,
+        () => { save('xlsx'); if (!logged) { logSave(); logged = true; } return false; }, auto ? 'Lưu lại file' : 'Lưu file');
       document.querySelector('#modalRoot [data-m=cancel]').textContent = 'Đóng';
-      document.getElementById('xCsv').onclick = () => save('csv');
+      document.getElementById('xCsv').onclick = () => { save('csv'); if (!logged) { logSave(); logged = true; } };
     }
 
     /* ----- Hồ sơ thực tế: dán từ Excel, chỉ nằm trên máy người dùng (localStorage), không nằm trong mã nguồn ----- */

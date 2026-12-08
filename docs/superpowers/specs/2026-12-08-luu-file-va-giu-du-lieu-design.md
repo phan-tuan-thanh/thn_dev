@@ -19,7 +19,7 @@ Demo một hồ sơ thực tế trên điện thoại (iPhone, Android) khi hệ
 ## Bổ sung sau khi duyệt (08/12/2026)
 Hồ sơ thực tế không hỏi mật khẩu để xem đầy đủ và không khoá màn hình khi để lâu (yêu cầu cho việc demo). Dữ liệu demo giữ nguyên.
 
-Bấm Lưu nháp / Gửi duyệt luôn tải file, thay cho quy định ở mục 3: kể cả khi còn thiếu trường (file `_chuagui_`), khi chuyển duyệt hàng loạt (1 file gộp) và với user không có quyền xuất (file che thông tin cá nhân).
+Quy định lưu file (thay mục 3): Lưu nháp chỉ hiện nút **Lưu file**, không tự tải. Gửi duyệt thành công mới tự tải; không hợp lệ thì chỉ báo lỗi. User không có quyền xuất nhận file che thông tin cá nhân. iPhone / iPad lưu qua bảng Chia sẻ.
 
 ## Điều không được xảy ra
 Dữ liệu thật của khách hàng hoặc cán bộ nằm trong mã nguồn, tài liệu hay lịch sử git. Repo là public.
