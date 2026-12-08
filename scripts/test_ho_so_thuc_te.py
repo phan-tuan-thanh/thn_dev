@@ -97,6 +97,13 @@ TEST = r"""<script>
       document.querySelector('[data-act="submit"]').click();
       ok('gửi duyệt không hợp lệ thì không tải, không hộp thoại', files.length === 0 && !document.querySelector('#modalRoot .modal') && c.status === 'DRAFT', files.length);
       ok('không còn nút Lưu nháp', !document.querySelector('[data-act="save"]'));
+      const fillBtn = () => !!document.querySelector('[data-act="fill"]');
+      const toggleFill = on => { openPanel('settings'); const sw = document.querySelector('[data-set="showFill"]'); if (sw) { sw.checked = on; sw.dispatchEvent(new Event('change', { bubbles: true })); } return !!sw; };
+      ok('mặc định ẩn nút Điền mẫu', !fillBtn());
+      ok('bật trong Thiết lập thì hiện nút', toggleFill(true) && fillBtn());
+      await wait();
+      { const t = await newTab(); ok('lựa chọn hiện được giữ ở tab mới', t.contentWindow.eval('DB.settings.showFill') === true); t.remove(); }
+      ok('tắt lại thì ẩn nút', toggleFill(false) && !fillBtn());
       const ta = document.querySelector('textarea[data-path]'); ta.value = 'Nhập dở'; ta.dispatchEvent(new Event('change', { bubbles: true }));
       await new Promise(r => setTimeout(r, 50));
       ok('đang nhập dở vẫn được giữ trên máy', (localStorage.getItem(KEY) || '').includes('Nhập dở'));

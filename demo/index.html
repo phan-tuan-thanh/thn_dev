@@ -7228,7 +7228,7 @@
       const n1 = isN1(c), P = [], S = [], M = [], notes = [];
       const B = (cls, act, label, extra = '') => `<button class="btn ${cls}" data-act="${act}" ${extra}>${label}</button>`;
       if (can.edit(ME, c) && (typeof piiMasked !== 'function' || !piiMasked(c))) {
-        M.push(B('ghost', 'fill', '⚡ Điền mẫu', 'title="Điền giá trị hợp lệ vào các trường còn trống"'));
+        if (DB.settings.showFill === true) M.push(B('ghost', 'fill', '⚡ Điền mẫu', 'title="Điền giá trị hợp lệ vào các trường còn trống"'));
         P.push(B('', 'submit', n1 ? 'Gửi duyệt' : 'Chuyển duyệt'));
       }
       if (can.newUpdate(ME, c)) P.push(B('', 'newupdate', 'Cập nhật mới', 'title="Tạo bản nháp mới từ version đã duyệt"'));
@@ -8313,6 +8313,7 @@
     <label class="opt"><input type="checkbox" class="sw" data-set="fourEyesLastEditor" ${DB.settings.fourEyesLastEditor ? 'checked' : ''}><span>Ràng buộc <b>người duyệt ≠ người sửa cuối</b> (toàn hệ thống). Người duyệt ≠ người lập luôn áp dụng.</span></label>
     <label class="opt"><input type="checkbox" class="sw" data-set="historyVisibleDefault" ${DB.settings.historyVisibleDefault ? 'checked' : ''}><span>Mặc định <b>cho đơn vị cũ xem lại</b> khi KH đổi ĐVKD</span></label>
     ${slaSettingsHtml()}
+    <label class="opt"><input type="checkbox" class="sw" data-set="showFill" ${DB.settings.showFill === true ? 'checked' : ''}><span>Hiện nút <b>⚡ Điền mẫu</b> trên hồ sơ</span></label>
     ${realSettingsHtml()}
     ${typeof idleSettingsHtml === 'function' ? idleSettingsHtml() : ''}
     ${typeof authDemoClockHtml === 'function' ? authDemoClockHtml() : ''}

@@ -7117,7 +7117,7 @@
       const n1 = isN1(c), P = [], S = [], M = [], notes = [];
       const B = (cls, act, label, extra = '') => `<button class="btn ${cls}" data-act="${act}" ${extra}>${label}</button>`;
       if (can.edit(ME, c) && (typeof piiMasked !== 'function' || !piiMasked(c))) {
-        M.push(B('ghost', 'fill', '⚡ Điền mẫu', 'title="Điền giá trị hợp lệ vào các trường còn trống"'));
+        if (DB.settings.showFill === true) M.push(B('ghost', 'fill', '⚡ Điền mẫu', 'title="Điền giá trị hợp lệ vào các trường còn trống"'));
         P.push(B('', 'submit', n1 ? 'Gửi duyệt' : 'Chuyển duyệt'));
       }
       if (can.newUpdate(ME, c)) P.push(B('', 'newupdate', 'Cập nhật mới', 'title="Tạo bản nháp mới từ version đã duyệt"'));
@@ -8107,6 +8107,7 @@
     <label class="opt"><input type="checkbox" class="sw" data-set="fourEyesLastEditor" ${DB.settings.fourEyesLastEditor ? 'checked' : ''}><span>Ràng buộc <b>người duyệt ≠ người sửa cuối</b> (toàn hệ thống). Người duyệt ≠ người lập luôn áp dụng.</span></label>
     <label class="opt"><input type="checkbox" class="sw" data-set="historyVisibleDefault" ${DB.settings.historyVisibleDefault ? 'checked' : ''}><span>Mặc định <b>cho đơn vị cũ xem lại</b> khi KH đổi ĐVKD</span></label>
     ${slaSettingsHtml()}
+    <label class="opt"><input type="checkbox" class="sw" data-set="showFill" ${DB.settings.showFill === true ? 'checked' : ''}><span>Hiện nút <b>⚡ Điền mẫu</b> trên hồ sơ</span></label>
     ${realSettingsHtml()}
     ${typeof idleSettingsHtml === 'function' ? idleSettingsHtml() : ''}
     ${typeof authDemoClockHtml === 'function' ? authDemoClockHtml() : ''}
@@ -11019,7 +11020,7 @@
       if (t.id === 'resetBtn') {
         if (isReal()) { confirmClear(); return; }
         modal(`<h2>Đặt lại dữ liệu?</h2><p style="margin:0">${isDirty() ? 'Mọi thao tác bạn đã thực hiện (hồ sơ, phê duyệt, thiết lập…) sẽ mất và dữ liệu quay về trạng thái ban đầu.' : 'Dữ liệu sẽ được nạp lại về trạng thái ban đầu.'}</p>`,
-          () => busy('Đang đặt lại dữ liệu…', () => { DB = seed(); seedV116(DB); runSlaJob(true); USERS.forEach(u => delete u.inactive); DIRTY = false; switchUser(ME.id); render(); toast('Đã đặt lại dữ liệu.'); }), 'Đặt lại');
+          () => busy('Đang đặt lại dữ liệu…', () => { DB = seed(); seedV116(DB); runSlaJob(true); USERS.forEach(u => delete u.inactive); DIRTY = false; switchUser(ME.id); render(); localStorage.removeItem(DEMO_KEY); LAST_RAW = null; LAST_SNAP = snapshot(); toast('Đã đặt lại dữ liệu.'); }), 'Đặt lại');
         return;
       }
       if (t.dataset.seg) {
@@ -11245,26 +11246,43 @@
       slaOpen(c, 'S2', id);
       log('Nạp hồ sơ thực tế', c.cif);
     }
-    let REAL_SAVE_OK = true, REAL_OFF = false, REAL_T = 0;
-    function persistReal() {
-      if (REAL_OFF || !isReal()) return;
-      try { localStorage.setItem(REAL_KEY, JSON.stringify({ DB, USERS, UNITS, me: ME.id })); REAL_SAVE_OK = true; }
-      catch (e) { if (REAL_SAVE_OK) toast('Không lưu được dữ liệu trên máy (bộ nhớ đầy hoặc chế độ riêng tư). Hãy tải file để giữ lại.', true); REAL_SAVE_OK = false; }
+    /* ----- Giữ dữ liệu: tải lại trang hay mở tab mới đều thấy bản mới nhất ----- */
+    const DEMO_KEY = 'thn.demo.v1';
+    let SAVE_OK = true, STORE_OFF = false, SAVE_T = 0, LAST_SNAP = '', LAST_RAW = null;
+    const snapshot = () => JSON.stringify({ app: APP.version, DB, USERS, UNITS, me: ME.id });
+    const storedRaw = () => localStorage.getItem(REAL_KEY) || localStorage.getItem(DEMO_KEY);
+    function persistState() {
+      if (STORE_OFF) return;
+      const s = snapshot();
+      if (s === LAST_SNAP) return;   /* tab này không đổi gì thì không ghi, tránh đè dữ liệu mới hơn của tab khác */
+      try { localStorage.setItem(isReal() ? REAL_KEY : DEMO_KEY, s); LAST_SNAP = LAST_RAW = s; SAVE_OK = true; }
+      catch (e) { if (SAVE_OK) toast('Không lưu được dữ liệu trên máy (bộ nhớ đầy hoặc chế độ riêng tư). Hãy tải file để giữ lại.', true); SAVE_OK = false; }
     }
-    function restoreReal() {
+    function restoreState() {
       try {
-        const s = JSON.parse(localStorage.getItem(REAL_KEY));
-        if (!s) return false;
-        if (!s.DB.customers[0].real) return false;
-        DB = s.DB; USERS.splice(0, USERS.length, ...s.USERS); Object.assign(UNITS, s.UNITS); ME = USERS.find(u => u.id === s.me) || USERS[0]; DB.clock = localToday();
+        const raw = storedRaw();
+        if (!raw) return false;
+        const s = JSON.parse(raw), real = !!s.DB.customers[0].real;
+        if (!real && s.app !== APP.version) return false;   /* dữ liệu demo của phiên bản cũ: bỏ. Hồ sơ thực tế luôn giữ */
+        DB = s.DB; USERS.splice(0, USERS.length, ...s.USERS); Object.assign(UNITS, s.UNITS); ME = USERS.find(u => u.id === s.me) || USERS[0];
+        if (real) DB.clock = localToday();
+        LAST_RAW = raw;
         return true;
       } catch (e) {
         setTimeout(() => toast('Không đọc được dữ liệu đã lưu trên máy, đang hiện dữ liệu demo.', true), 800); return false;
       }
     }
+    /* Tab khác vừa ghi: nạp lại để tab này không giữ bản cũ */
+    function syncFromStore() {
+      if (STORE_OFF || !SAVE_OK || storedRaw() === LAST_RAW || !restoreState()) return;
+      document.getElementById('modalRoot').innerHTML = '';
+      if (VIEW.page === 'detail' && !getC(VIEW.cif)) VIEW.page = 'home';
+      fillUserSel(); render(); LAST_SNAP = snapshot();
+    }
+    function reloadClean() { STORE_OFF = true; ALLOW_UNLOAD = true; location.reload(); }
     function clearReal(reload = true) {
-      REAL_OFF = true; localStorage.removeItem(REAL_KEY);
-      if (reload) { ALLOW_UNLOAD = true; location.reload(); }
+      STORE_OFF = true; localStorage.removeItem(REAL_KEY); localStorage.removeItem(DEMO_KEY);
+      if (reload) reloadClean();
     }
     const confirmClear = () => modal('<h2>Xoá dữ liệu trên máy này?</h2><p style="margin:0">Hồ sơ thực tế và mọi thông tin đã nhập sẽ bị xoá, ứng dụng về dữ liệu demo. Hãy tải file trước nếu cần giữ.</p>', () => clearReal(), 'Xoá dữ liệu');
     const realSettingsHtml = () => `<div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--line)"><b>Hồ sơ thực tế</b>
@@ -11280,29 +11298,38 @@
         const err = p.error || (!val('hsName') ? 'Nhập họ tên cán bộ.' : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('hsEmail')) ? 'Email không hợp lệ.' : !val('hsBranch') ? 'Nhập tên chi nhánh.' : '');
         if (err) { toast(err, true); return false; }
         loadRealCase(p.row, { name: val('hsName'), email: val('hsEmail'), branch: val('hsBranch') });
-        persistReal(); fillUserSel();
+        localStorage.removeItem(DEMO_KEY); persistState(); fillUserSel();
         VIEW = { page: 'home', tab: 'normal', cif: null, filters: {}, sel: new Set() }; DOCK.open = false; render(); window.scrollTo(0, 0);
-        if (REAL_SAVE_OK) toast('Đã nạp hồ sơ, dữ liệu được lưu trên máy này.');
+        if (SAVE_OK) toast('Đã nạp hồ sơ, dữ liệu được lưu trên máy này.');
       }, 'Nạp');
     }
     document.addEventListener('click', e => {
       const b = e.target.closest && e.target.closest('[data-real]'); if (!b) return;
       b.dataset.real === 'import' ? realImportDialog() : confirmClear();
     });
-    /* Lưu sau mọi thao tác, và khi trang bị ẩn (điện thoại có thể đóng tab bất cứ lúc nào) */
-    ['change', 'click'].forEach(ev => document.addEventListener(ev, () => { clearTimeout(REAL_T); REAL_T = setTimeout(persistReal, 0); }, true));
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && isReal()) { document.activeElement?.blur?.(); persistReal(); } });
-    window.addEventListener('pagehide', persistReal);
+    /* Lưu sau mọi thao tác; khi rời trang thì chốt ô đang gõ dở rồi lưu */
+    ['change', 'click'].forEach(ev => document.addEventListener(ev, () => { clearTimeout(SAVE_T); SAVE_T = setTimeout(persistState, 0); }, true));
+    const flushState = () => { if (STORE_OFF) return; document.activeElement?.blur?.(); persistState(); };
+    window.addEventListener('beforeunload', flushState, true);
+    window.addEventListener('pagehide', flushState);
+    document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' ? flushState() : syncFromStore());
+    window.addEventListener('pageshow', e => { if (e.persisted) syncFromStore(); });
+    window.addEventListener('storage', e => {
+      if (e.key !== REAL_KEY && e.key !== DEMO_KEY) return;
+      if (e.newValue !== null) syncFromStore();
+      else if (e.key === REAL_KEY || !isReal()) reloadClean();   /* tab khác vừa xoá / đặt lại */
+    });
 
-    if (!restoreReal()) { DB = seed(); seedV116(DB); runSlaJob(true); }
+    if (!restoreState()) { DB = seed(); seedV116(DB); runSlaJob(true); }
     // Khởi tạo bộ chọn người dùng
     fillUserSel();
     render();
+    LAST_SNAP = snapshot();
 
     /* ===== Xác nhận khi tải lại / đóng trang, màn hình chờ ===== */
     /* Dữ liệu chỉ nằm trong bộ nhớ: coi là "đã thay đổi" khi nhật ký có thêm dòng sau lúc khởi tạo hoặc có sửa trường dữ liệu */
     let DIRTY = false;
-    function isDirty() { return isReal() ? !REAL_SAVE_OK : DIRTY || DB.log.length > 1; }
+    function isDirty() { return !SAVE_OK; }   /* đã lưu trên máy thì không cần cảnh báo */
     document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.path) DIRTY = true; }, true);
     let ALLOW_UNLOAD = false;
     window.addEventListener('beforeunload', e => { if (!ALLOW_UNLOAD && isDirty()) { e.preventDefault(); e.returnValue = ''; } });
