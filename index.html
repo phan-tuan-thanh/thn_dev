@@ -4,13 +4,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>THN Phase 1 – Mô phỏng luồng nghiệp vụ M3 – v1.17.9</title>
+  <title>[NỘI BỘ] THN Phase 1 – Mô phỏng luồng nghiệp vụ M3 – v1.18.0</title>
   <meta name="description" content="Mô phỏng tương tác luồng nghiệp vụ module M3 – THN Phase 1: xử lý hồ sơ khách hàng nợ, trang chủ, thông báo và phê duyệt.">
   <meta name="theme-color" content="#1f4e79">
-  <link rel="icon" type="image/webp" href="images/logo/logo.v2-192.webp">
-  <link rel="apple-touch-icon" href="images/logo/apple-touch-icon.v2.png">
-  <link rel="preload" as="image" href="images/banner/banner-960.v2.webp" type="image/webp" media="(max-width:959px)">
-  <link rel="preload" as="image" href="images/banner/banner.v2.webp" type="image/webp" media="(min-width:960px)">
+  <link rel="icon" type="image/webp" href="../images/logo/logo.v2-192.webp">
+  <link rel="apple-touch-icon" href="../images/logo/apple-touch-icon.v2.png">
+  <link rel="preload" as="image" href="../images/banner/banner-960.v2.webp" type="image/webp" media="(max-width:959px)">
+  <link rel="preload" as="image" href="../images/banner/banner.v2.webp" type="image/webp" media="(min-width:960px)">
   <meta name="version" content="1.17.9">
   <meta name="build" content="2026-12-07">
   <style>
@@ -55,7 +55,7 @@
       /* Banner: gradient tối hai đầu để chữ trắng đọc được, vệt sáng giữa ảnh để nguyên; --pri là màu dự phòng */
       background:
         linear-gradient(90deg, rgba(10, 20, 50, .78) 0%, rgba(10, 20, 50, .15) 40%, rgba(10, 20, 50, .15) 60%, rgba(10, 20, 50, .78) 100%),
-        url("images/banner/banner.v2.webp") center / cover no-repeat,
+        url("../images/banner/banner.v2.webp") center / cover no-repeat,
         var(--pri);
       color: #fff;
       display: flex;
@@ -72,7 +72,7 @@
       header {
         background-image:
           linear-gradient(90deg, rgba(10, 20, 50, .78) 0%, rgba(10, 20, 50, .15) 40%, rgba(10, 20, 50, .15) 60%, rgba(10, 20, 50, .78) 100%),
-          url("images/banner/banner-960.v2.webp")
+          url("../images/banner/banner-960.v2.webp")
       }
     }
 
@@ -5535,12 +5535,12 @@
 </head>
 
 <body>
-  <div id="boot" role="status" aria-live="polite"><img src="images/logo/logo.v2-96.webp" alt="" width="56" height="56">
+  <div id="boot" role="status" aria-live="polite"><img src="../images/logo/logo.v2-96.webp" alt="" width="56" height="56">
     <div class="bar"></div><span id="bootMsg">Đang tải bản mô phỏng…</span>
   </div>
   <header>
-    <h1><button type="button" class="logo-btn" data-nav="home" title="Về Trang chủ" aria-label="Về Trang chủ"><img src="images/logo/logo.v2-96.webp" alt="Logo THN" class="logo" width="44" height="44" decoding="async"></button><span>THN Phase 1 · Mô phỏng module M3</span> <button class="ver" data-panel="about"
-        title="Xem lịch sử phiên bản">v1.17.9</button></h1>
+    <h1><button type="button" class="logo-btn" data-nav="home" title="Về Trang chủ" aria-label="Về Trang chủ"><img src="../images/logo/logo.v2-96.webp" alt="Logo THN" class="logo" width="44" height="44" decoding="async"></button><span>THN Phase 1 · Mô phỏng module M3</span> <button class="ver" data-panel="about"
+        title="Xem lịch sử phiên bản">v1.18.0</button></h1>
     <span class="sp"></span>
     <div class="usr"><span class="who">Đăng nhập với vai trò:</span>
       <select id="userSel" class="sr" aria-hidden="true" tabindex="-1"></select><span id="userCb" class="usercb"></span>
@@ -5568,8 +5568,11 @@
   <script>
     'use strict';
     /* Phiên bản file mô phỏng – tăng khi phát hành bản mới, cập nhật cả <title>, <meta name="version"> và CHANGELOG */
-    const APP = { name: 'THN Phase 1 – Mô phỏng M3', version: '1.17.9', build: '2026-12-07', docs: 'Luồng nghiệp vụ v1.1 · HLD v1.17 · SAD v0.29 · UI-NHOM1' };
+    const APP = { name: 'THN Phase 1 – Mô phỏng M3', version: '1.18.0', build: '2026-12-08', docs: 'Luồng nghiệp vụ v1.1 · HLD v1.17 · SAD v0.29 · UI-NHOM1' };
     const CHANGELOG = [
+      { v: '1.18.0', d: '08/12/2026', items: [
+        'Lưu nháp / Gửi duyệt tự tạo file Excel (.xlsx), có nút Lưu lại file và Tải CSV (dùng được trên điện thoại)',
+        'Thiết lập → Nạp hồ sơ thực tế: dán 1 dòng từ Excel; thông tin đã nhập được giữ trên máy và tự nạp lại khi mở lại'] },
       { v: '1.17.9', d: '07/12/2026', items: [
         'Đăng nhập bằng email và mật khẩu nội bộ: khoá tạm sau 5 lần sai, CAPTCHA sau 3 lần sai, đổi mật khẩu bắt buộc cho mật khẩu tạm (hết hạn 24 giờ, không dùng mật khẩu phổ biến), quên mật khẩu gửi email giới hạn 3 lần/giờ (kèm Hộp thư giả lập để trình diễn)',
         'Che thông tin định danh (PII) mặc định ở cả chi tiết hồ sơ, lịch sử, so sánh và bảng phụ; người có quyền sửa xác thực lại để "Xem đầy đủ" (cửa sổ hiệu lực tối đa 15 phút, mọi lượt xem đầy đủ ghi nhật ký riêng không lẫn vào DB.log)',
@@ -5706,20 +5709,12 @@
        Dữ liệu mô phỏng (giả lập, không phải dữ liệu thật)
        ========================================================= */
     const UNITS = {
-      '1000': { name: 'CN Tân Bình', region: 'Khu vực HCM 1' },
+      '2246': { name: 'Chi nhánh Phú Mỹ Hưng - Phòng giao dịch Phùng Khắc Khoan', region: 'KV ĐÔNG HCM' },
       '2000': { name: 'CN Quận 1', region: 'Khu vực HCM 1' },
       '3000': { name: 'CN Hà Nội', region: 'Khu vực Miền Bắc' }
     };
     const USERS = [
-      { id: 'nghia.dt02', name: 'Đỗ Trọng Nghĩa', role: 'MAKER', unit: '1000', level: 'OWN', segment: 'ALL', manager: 'hung.cm' },
-      { id: 'lan.pt', name: 'Phạm Thu Lan', role: 'MAKER', unit: '1000', level: 'OWN', segment: 'DN', manager: 'hung.cm' },
-      { id: 'khoa.vd', name: 'Vũ Đăng Khoa', role: 'MAKER', unit: '1000', level: 'OWN', segment: 'CN', manager: 'thao.nt' },
-      { id: 'hung.cm', name: 'Cao Minh Hùng', role: 'CHECKER1', unit: '1000', level: 'TEAM', segment: 'ALL' },
-      { id: 'thao.nt', name: 'Nguyễn Thanh Thảo', role: 'CHECKER1', unit: '1000', level: 'TEAM', segment: 'ALL' },
-      { id: 'minh.nv', name: 'Nguyễn Văn Minh', role: 'CHECKER2', unit: '1000', level: 'UNIT', segment: 'ALL' },
-      { id: 'an.lt', name: 'Lê Thành An', role: 'MAKER', unit: '2000', level: 'OWN', segment: 'ALL', manager: 'quan.ph' },
-      { id: 'quan.ph', name: 'Phạm Hồng Quân', role: 'CHECKER1', unit: '2000', level: 'TEAM', segment: 'ALL' },
-      { id: 'tuan.pq', name: 'Phan Quốc Tuấn', role: 'CHECKER2', unit: '2000', level: 'UNIT', segment: 'ALL' },
+      { id: 'do.nk', name: 'Nguyễn Kinh Đô', email: 'do.nk@eximbank.com.vn', role: 'MAKER', unit: '2246', level: 'OWN', segment: 'CN' },
       { id: 'ho.maker', name: 'Trần Hải (HO Maker)', role: 'HO_MAKER', unit: 'HO', level: 'ALL', segment: 'ALL' },
       { id: 'ho.checker', name: 'Lý Mai (HO Checker)', role: 'HO_CHECKER', unit: 'HO', level: 'ALL', segment: 'ALL' },
       { id: 'admin.sys', name: 'Quản trị hệ thống', role: 'ADMIN_SYS', unit: 'HO', level: 'ALL', segment: 'NONE' }
@@ -5754,126 +5749,30 @@
     };
 
     function seed() {
-      const mk = (cif, name, type, unit, officer, dg, dpd, debt, tsbd, dcsStep, extra = {}) => ({
-        cif, name, type, unit, officer, debtGroup: dg, dpd, debt, module: 'M3', archived: false,
-        giayTo: (type === 'CN' ? '0' : '') + String(+cif * 11).slice(-(type === 'CN' ? 11 : 10)).padStart(type === 'CN' ? 11 : 10, '0'),   /* CCCD 12 số hoặc mã số thuế 10 số (giả lập) */
-        dienThoai: '09' + String((+cif * 3) % 1e8).padStart(8, '0'),
-        tsbdSrc: tsbd, dcs: { step: dcsStep, date: '15/10/2026', officer: officer || '' },
-        status: 'DRAFT', data: blankData(tsbd), versions: [], returnReason: '', submittedBy: '', lastEditor: '',
-        claimedBy: '', sourceChanged: false, batch: 'L-2026-11', alloc: [{ unit, from: '01/11/2026', to: null, visible: true }],
-        lastEval: '', ...extra
+      const c = {
+        cif: '121882618', name: 'LUU MINH HUNG', type: 'CN', unit: '2246', officer: 'do.nk',debtGroup: 1, dpd: 0, debt: 1200000000, module: 'THN demo', archived: false,
+        giayTo: '', dienThoai: '', tsbdSrc: [], dcs: { step: '01_Chưa nộp đơn', date: '—', officer: 'do.nk' }, status: 'DRAFT', data: blankData([]), versions: [],
+        returnReason: '', submittedBy: '', lastEditor: '', claimedBy: '', sourceChanged: false, batch: 'L-2026-11',
+        alloc: [{ unit: '2246', from: '01/11/2026', to: null, visible: true }], lastEval: ''
+      };
+      const n = c.data.n1 = blankN1(c, [{ du_no: c.debt, sp: '—', nam: 20 }]);
+      Object.assign(n, { nam_sinh: '', ngay_qh: '', so_lan_cham: '', so_ngay_qh_max: '—', nhom_no_max: '—', gt_tsbd: '—' });
+      Object.assign(n.kv[0], {
+        so_tk: '—', so_ku: '2246LDS250000052', san_pham: '—', thoi_gian: '20 năm', ngay_gn: '22/05/2025', ngay_tt: '22/05/2045',
+        lich_tt: '—', nghia_vu: '—', an_han: '—', ht_ls: '—', goc_ky: '—', lai_ky: '—',
+        so_hd_cha: '2246LAV250059626', loai_hd_cha: 'Non-Revolving', nghiep_vu: 'Cho vay', loai_tien: 'VND', so_tien_gn: fmt(1200000000) + ' đồng',
+        cap_de_xuat: 'GD', cap_phe_duyet: '28', book: '3. Book 4', rui_ro: '1. Rủi ro cao', tiem_an: 'Yes', no_xau: 'Non_NPL&VAMC'
       });
-      const C = [
-        mk('121376604', 'NGUYEN VAN A', 'CN', '1000', 'nghia.dt02', 3, 125, 3732239746, [{ code: 'TS-0001', desc: 'QSDĐ 120m² Tân Phú', value: 4.2 }], '02_KK_Đã nộp đơn'),
-        mk('121369330', 'NGUYEN VAN B', 'CN', '1000', 'hung.cm', 5, 365, 1886760000, [{ code: 'TS-0002', desc: 'Nhà phố Gò Vấp', value: 2.5 }], '08_THA_Đã có Quyết định thi hành án'),
-        mk('130045512', 'CONG TY TNHH THUONG MAI SAO VIET', 'DN', '1000', 'lan.pt', 4, 240, 12500000000,
-          [{ code: 'TS-0101', desc: 'Kho xưởng KCN Tân Bình', value: 9.8 }, { code: 'TS-0102', desc: 'Dây chuyền đóng gói', value: 1.4 }], '05_KK_Đã có Bản án'),
-        mk('121400871', 'TRAN THI C', 'CN', '1000', 'khoa.vd', 3, 98, 640000000, [], '01_Chưa nộp đơn'),
-        mk('130050090', 'CONG TY CP XAY DUNG HOANG LONG', 'DN', '1000', 'nghia.dt02', 5, 410, 27300000000,
-          [{ code: 'TS-0201', desc: 'Căn hộ 2PN Quận 7', value: 3.1 }], '11_THA_Đang bán đấu giá'),
-        mk('121388002', 'LE VAN D', 'CN', '1000', '', 3, 102, 455000000, [], '01_Chưa nộp đơn'),
-        mk('121500777', 'HOANG THI E', 'CN', '2000', 'an.lt', 4, 200, 980000000, [{ code: 'TS-0301', desc: 'Xe ô tô 5 chỗ', value: 0.4 }], '03_KK_Đã có thông báo thụ lý'),
-        mk('130060333', 'CONG TY TNHH VAN TAI MINH PHAT', 'DN', '2000', 'an.lt', 5, 380, 6200000000, [], '07_THA_Đã nộp đơn THA'),
-        // KH nợ thông thường (nhóm 1)
-        mk('121376700', 'PHAM VAN F', 'CN', '1000', 'nghia.dt02', 1, 5, 820000000, [{ code: 'TS-0401', desc: 'Căn hộ 1PN Tân Bình', value: 1.6 }], '01_Chưa nộp đơn'),
-        mk('121377001', 'VO THI G', 'CN', '1000', 'khoa.vd', 1, 0, 450000000, [], '01_Chưa nộp đơn'),
-        mk('130080111', 'CONG TY TNHH DIEN TU PHUONG NAM', 'DN', '1000', 'lan.pt', 1, 7, 5400000000,
-          [{ code: 'TS-0501', desc: 'Nhà xưởng Bình Tân', value: 6.2 }, { code: 'TS-0502', desc: 'Máy SMT', value: 1.1 }], '01_Chưa nộp đơn'),
-        mk('130080222', 'CONG TY CP NONG SAN TAY NGUYEN', 'DN', '2000', 'an.lt', 1, 3, 3100000000, [{ code: 'TS-0601', desc: 'Kho lạnh Đắk Lắk', value: 2.9 }], '01_Chưa nộp đơn'),
-        // KH mẫu nhập sẵn theo file UI-NHOM1.xlsx
-        mk('121376360', 'TRAN VAN A', 'CN', '1000', 'nghia.dt02', 1, 0, 64000000000,
-          [{ code: 'TS-0701', desc: 'QSDĐ TĐ 107, TĐ 111 (hợp từ thửa 82, 108, 110) Buôn Ma Thuột', value: 89.293, cho: 'Khoản vay 1 & 2', ltv: '75,79%' }], '01_Chưa nộp đơn')
-      ];
-      C.filter(c => c.debtGroup <= 1).forEach(c => { c.data.n1 = blankN1(c); });
-      sampleN1(C.find(c => c.cif === '121376360'));
-      // Hồ sơ mới chờ Checker tiếp nhận (đầu luồng)
-      C.find(c => c.cif === '121400871').status = 'NEW';
-      C.find(c => c.cif === '121377001').status = 'NEW';
-      // Một hồ sơ đã được duyệt sẵn, một hồ sơ đang chờ duyệt để demo
-      const b = C[1];
-      Object.assign(b.data, {
-        hop_tac: 'Không hợp tác', rui_ro_kh: ['Không liên hệ được'], phap_ly_hs: 'Đầy đủ',
-        tien_do_ht: '08_THA_Đã có Quyết định thi hành án', ngay_ht: '2026-10-15', buoc_tt: '09_THA_Đã đo vẽ tài sản', han_tt: '2027-01-30',
-        cb_xln: 'hung.cm', thu_hoi_goc: 'Có', nguon_tra_no: 'Bán tài sản', tg_du_kien: '2027-06', thu_goc: 1.8, thu_lai: 0.2
-      });
-      b.data.tsbd[0] = { ...b.data.tsbd[0], hop_tac_chu: 'Không hợp tác', phap_ly_ts: 'Đầy đủ hợp lệ', rui_ro_ts: [], du_dk_ban: 'Có', gt_du_kien: 2.1, ly_do_kb: '' };
-      b.status = 'APPROVED'; b.lastEval = '01/12/2026';
-      b.versions.push({ no: 1, data: clone(b.data), owner: '1000', by: 'hung.cm', approvedBy: 'minh.nv', at: '28/11/2026 16:20', batch: 'L-2026-11' });
-      const a = C[0];
-      Object.assign(a.data, {
-        hop_tac: 'Hợp tác', rui_ro_kh: [], phap_ly_hs: 'Hợp lệ', tien_do_ht: '02_KK_Đã nộp đơn',
-        ngay_ht: '2026-10-15', buoc_tt: '03_KK_Đã có thông báo thụ lý', han_tt: '2027-02-15', cb_xln: 'nghia.dt02',
-        thu_hoi_goc: 'Không', ly_do_kt: 'KH mất nguồn thu nhập, TSBĐ đang tranh chấp', tg_du_kien: '2028-03', thu_goc: 2.4, thu_lai: 0.3
-      });
-      a.data.tsbd[0] = { ...a.data.tsbd[0], hop_tac_chu: 'Hợp tác', phap_ly_ts: 'Đầy đủ hợp lệ', rui_ro_ts: ['TSBĐ bị tranh chấp ranh đất'], du_dk_ban: 'Không', gt_du_kien: '', ly_do_kb: 'Đang tranh chấp ranh đất với hộ liền kề' };
-      a.status = 'PENDING'; a.submittedBy = 'nghia.dt02'; a.lastEditor = 'nghia.dt02';
       return {
-        customers: C,
+        customers: [c],
         settings: { fourEyesLastEditor: true, historyVisibleDefault: true, iconSet: 'v5', idleLock: { on: true, minutes: 15 } },
-        prefs: {},
-        notif: [
-          { id: 8, to: 'nghia.dt02', at: '28/11/2026 16:21', type: 'approved', cif: '121369330', text: 'Hồ sơ 121369330 – NGUYEN VAN B đã được phê duyệt (version 1) bởi minh.nv', read: false },
-          { id: 7, to: 'hung.cm', at: now(), type: 'pending', cif: '121376604', text: 'Hồ sơ 121376604 – NGUYEN VAN A chờ phê duyệt (nghia.dt02 gửi)', read: false },
-          { id: 3, to: 'minh.nv', at: now(), type: 'intake', cif: '121400871', text: 'Hồ sơ mới 121400871 – TRAN THI C chờ tiếp nhận', read: false },
-          { id: 4, to: 'minh.nv', at: now(), type: 'intake', cif: '121377001', text: 'Hồ sơ mới 121377001 – VO THI G chờ tiếp nhận', read: false },
-          { id: 5, to: 'thao.nt', at: now(), type: 'intake', cif: '121400871', text: 'Hồ sơ mới 121400871 – TRAN THI C chờ tiếp nhận', read: false },
-          { id: 6, to: 'khoa.vd', at: now(), type: 'assigned', cif: '121377001', text: 'Hồ sơ 121377001 – VO THI G được giao cho bạn, chờ Checker tiếp nhận', read: false }
-        ],
-        batches: [{ id: 'L-2026-11', asOf: '31/10/2026', status: 'APPLIED', maker: 'ho.maker', checker: 'ho.checker', stats: `Lô khởi tạo: ${C.length} KH`, eff: '2026-11-02' },
-          ...[['10', '30/09', '2026-10-01'], ['09', '31/08', '2026-09-01'], ['08', '31/07', '2026-08-03'], ['07', '30/06', '2026-07-01'], ['06', '31/05', '2026-06-01']].map(([m, a, e]) => ({ id: 'L-2026-' + m, asOf: a + '/2026', status: 'APPLIED', maker: 'ho.maker', checker: 'ho.checker', stats: `Lô tháng ${m}/2026`, eff: e }))],
-        log: [{ at: now(), user: 'system', act: 'Khởi tạo dữ liệu mô phỏng', cif: '' }],
+        prefs: {}, notif: [],
+        batches: [{ id: 'L-2026-11', asOf: '31/10/2026', status: 'APPLIED', maker: 'ho.maker', checker: 'ho.checker', stats: 'Lô khởi tạo: 1 KH', eff: '2026-11-02' }],
+        log: [{ at: now(), user: 'system', act: 'Khởi tạo dữ liệu', cif: '' }],
         piiLog: []
       };
     }
 
-    /* KH mẫu theo UI-NHOM1.xlsx (số liệu giả lập, giữ cách che thông tin như file mẫu) */
-    function sampleN1(c) {
-      const n = c.data.n1 = blankN1(c, [
-        { du_no: 43000000000, sp: 'Bất động sản – Cho vay BĐS dành cho KHCN', nam: 34, gn: '16/04/2025', tt: '16/04/2059', an_han: '24 tháng (từ 16/04/2025 đến hết 16/04/2027)', ht_ls: '24 tháng (từ 16/04/2025 đến hết 16/04/2027), lãi suất đang áp dụng 7,5%/năm', goc: 'Từ 16/05/2027: 130,2 triệu đồng / kỳ' },
-        { du_no: 19000000000, sp: 'Bất động sản – Cho vay BĐS dành cho KHCN', nam: 20 },
-        { du_no: 2000000000, sp: 'Cho vay tiêu dùng có TSBĐ', nam: 5 }]);
-      Object.assign(n, {
-        nam_sinh: '16/05/19**', ngay_qh: '01/04/2025', ks_ngay: '2026-12-01', ks_can_bo: 'nghia.dt02', ks_chuc_vu: 'RBO cấp 4',
-        hon_nhan: 'Đã lập gia đình', dc_thuong_tru: 'Số *** ngách *** ngõ Quan Thổ 1, Phường Ô Chợ Dừa, Thành phố Hà Nội', dc_tam_tru: 'Số *** ngách *** ngõ Quan Thổ 1, Phường Ô Chợ Dừa, Thành phố Hà Nội',
-        sdt: '0963xxx9999', quy_mo_gd: 4, nghe_nghiep: 'Kinh doanh / Buôn bán', tham_nien: '20 năm', chuc_vu: 'Chủ doanh nghiệp', don_vi: 'CÔNG TY TNHH SẢN XUẤT THƯƠNG MẠI XUẤT NHẬP KHẨU XXXX',
-        lq: [{ quan_he: 'Vợ', ten: 'NGUYỄN THỊ B', nam_sinh: '10/02/19**', co_qhtd: 'Có', cif: '121***926', ngay_qh: '2025-04-01', nghe_nghiep: 'Kinh doanh / Buôn bán', tham_nien: '5 năm', chuc_vu: 'Giám đốc', don_vi: 'CÔNG TY TNHH SẢN XUẤT THƯƠNG MẠI XUẤT NHẬP KHẨU XXXX' }],
-        dnlq: [{ ten_dn: 'CÔNG TY TNHH SẢN XUẤT THƯƠNG MẠI XUẤT NHẬP KHẨU XXXX', mst: '011***3135', ngay_hd: '2023-05-16', co_qhtd: 'Không', cif_dn: '', nganh_nghe: 'Sản phẩm / dịch vụ chính: SXKD rèm màn, vải, áo cưới, may mặc…', loi_nhuan: 28, khieu_nai: 'Không' }],
-        tn_chinh: 1665, tn_con_lai: 1, cp_sinh_hoat: 30, cp_tra_gop: 1152,
-        so_lan_cham: 2, so_ngay_qh_max: '1 đến 3 ngày', nhom_no_max: 'Nhóm 1', gt_tsbd: '89.293 triệu đồng',
-        cic: '', ly_do_qh: 'Chậm 1–3 ngày do dòng tiền bán hàng cuối tháng về chậm; đã thanh toán đủ gốc, lãi', chat_luong_no: 'Rất tốt',
-        dong_tien: 'Dòng tiền giao dịch về tài khoản cá nhân của chủ doanh nghiệp và công ty',
-        loai_tn_chinh: 'Doanh thu và lợi nhuận từ doanh nghiệp và cá nhân (doanh nghiệp 40%, cá nhân 60%)',
-        gt_tn: 'Căn cứ BCHĐKD nội bộ, file theo dõi bán hàng, tờ khai VAT, sao kê tài khoản cá nhân và doanh nghiệp (01/01/2026 – 01/09/2026). Tổng doanh thu 9 tháng 2026 ≈ 81,6 tỷ đồng; tổng chi phí ≈ 60 tỷ đồng',
-        cm_tn: 'Hình ảnh, sao kê tài khoản, tờ khai VAT, sổ sách theo dõi bán hàng hằng ngày',
-        tien_mat: 'Khoảng 60%: bán hàng viết hóa đơn tay, ghi nhận file theo dõi nội bộ, chuyển vào tài khoản cá nhân; doanh thu theo sao kê cá nhân ≈ 66 tỷ đồng',
-        chuyen_khoan: 'Về tài khoản doanh nghiệp tại BIDV: 15,6 tỷ đồng, có tờ khai VAT đầy đủ (01/01/2026 – 30/06/2026)',
-        loai_tn_khac: 'Cho thuê mặt bằng', ly_do_sut_giam: 'Dòng tiền 16/04 – 25/09/2026 giảm do giai đoạn báo cáo thuế, công ty chuyển dòng tiền về tài khoản doanh nghiệp tại BIDV',
-        tssh: [{ loai: 'Bất động sản', gia_tri: 154549, mo_ta: 'Căn cứ CIC TSBĐ: tài sản 01 (70.629 triệu đồng), tài sản 02 (18.665 triệu đồng), tài sản 03 (khu đô thị mới Hoàng Văn Thụ)' }],
-        cp_doi_song: 50,
-        lien_he: 'Có', tt_doi: 'Có', tt_tai_chinh: 'Ổn định', ngan_hang: 'Eximbank', tt_nlq: 'Có', ls_tra_no: 'Chưa từng quá hạn',
-        kl_trang_thai: ['Trạng thái KH có thay đổi', 'Có thông tin người liên quan'],
-        mo_ta_md: 'Hoàn tiền nhận chuyển nhượng các bất động sản tại Nam Định và Buôn Ma Thuột', tien_gn: 'Hình thành lên BĐS', kl_md: 'Đúng mục đích',
-        nt_sut_giam: 'Có', nt_on_dinh: 'Có', nt_70: 'Có', nt_chinh: 'Thu nhập từ SXKD phi nông nghiệp', nt_phu: 'Cho thuê mặt bằng', kl_nt: 'Đủ năng lực trả nợ',
-        so_huu: 'Chính chủ', gt_ts: 'Giá trị sụt giảm nhẹ', dia_the: 'Thị trấn', nguoi_o: 'Để trống', phap_ly: 'Đã hoàn thiện', thanh_khoan: 'Trung bình', kl_ts: 'Đảm bảo',
-        bat_loi: 'Không', kho_khan: 'Không', vuong_pl: 'Không', dg_ts_tong: 'TSĐB đúng hiện trạng, đang xây khách sạn trên đất',
-        du_kn: 'Có', md_gn: 'Hoàn tiền nhận chuyển nhượng BĐS; tiền giải ngân hình thành BĐS đang là TSBĐ',
-        dong_tien_tn: 'Nhận xét vay TCTD khác: dư nợ BIDV dài hạn 27 tỷ đồng (mua BĐS), 2 tỷ đồng thấu chi tiêu dùng; tổng dư nợ 28.995.000.000 VND. Trả nợ từ dòng tiền kinh doanh',
-        giai_thich: '16/04/2025 – 16/04/2026 giao dịch kinh doanh rất tốt; 16/04 – 25/09/2026 giảm do giai đoạn báo cáo thuế, dòng tiền chuyển về tài khoản doanh nghiệp tại BIDV',
-        de_xuat: ['Tiếp tục cho vay', 'Hạ dư nợ', 'Cam kết chuyển dòng tiền, CASA'],
-        dx_tiep_tuc: 'Giữ nguyên dư nợ 64 tỷ đồng; KH có kế hoạch kinh doanh ổn định, bền vững để trả nợ đúng hạn. Đề xuất loại trừ KH khỏi Book dư nợ kèm điều kiện KH tiếp tục duy trì dòng tiền',
-        dx_ha_du_no: 'Dự kiến giảm ≈ 15 tỷ đồng giữa tháng 11/2026; nguồn thu thêm từ khách sạn đang xây trên TSBĐ, dự kiến hoạt động 30/10/2026',
-        dx_casa: 'Cam kết đẩy dòng tiền CASA về tài khoản doanh nghiệp tại Eximbank'
-      });
-      Object.assign(n.kv[0], { md_sdv: 'Hoàn tiền nhận chuyển nhượng QSD thửa đất số 181 (Giao Thủy, Nam Định): 6 tỷ đồng và thửa đất số 111 (Tân Thành, Buôn Ma Thuột): 37 tỷ đồng', dung_md: 'Có', tham_gap: 'Có, thường xuyên', chung_tu: 'Giấy chứng nhận QSDĐ, giấy mượn tiền, hợp đồng chuyển nhượng BĐS, giấy đặt cọc' });
-      Object.assign(n.kv[1], { md_sdv: 'Nhận chuyển nhượng BĐS (tương tự khoản vay 1)', dung_md: 'Có', tham_gap: 'Có, thường xuyên' });
-      Object.assign(n.kv[2], { md_sdv: 'Tiêu dùng gia đình', dung_md: 'Có', tham_gap: 'Có, không thường xuyên' });
-      Object.assign(n.tsbd[0], {
-        loai: 'Bất động sản có sổ', mo_ta: 'TĐ 107: ODT 510 m², CLN 467,7 m², CSH ĐINH *** KHÁNG & LÊ *** NGA; TĐ *** (hợp từ thửa 82, 108, 110): ODT 1.226,1 m², CSH TRẦN VĂN A. Cán bộ QHKH đã trực tiếp khảo sát vị trí',
-        vi_tri: 'TĐ 107, TĐ *** (hợp từ thửa 82, 108, ***), Phường Buôn Ma Thuột, Tỉnh Đắk Lắk', duong: 'Mặt tiền đường Y Ngông, Phường Buôn Ma Thuột, Đắk Lắk', loai_bds: 'Đất hỗn hợp có sổ',
-        thanh_khoan: 'Giá trị ban đầu 12/03/2025 là 70.629 triệu đồng; LTV hiện tại 75,79%'
-      });
-      c.lastEval = '';
-    }
     function blankData(tsbd) {
       return {
         hop_tac: '', rui_ro_kh: [], dn_dai_dien: '', dn_tinh_trang: '', phap_ly_hs: '', rui_ro_hs: [],
@@ -6403,7 +6302,9 @@
         code: 'td', title: 'Thông tin về khoản nợ', short: 'Khoản nợ', ico: 'fileText', secs: [
           {
             code: 'kv', title: 'Khoản vay tại EIB', repeat: 'kv', src: true, item: i => `Khoản vay ${i + 1} tại EIB`, fields: [
-              { k: 'so_tk', l: 'Số tài khoản vay', t: 'src' }, { k: 'san_pham', l: 'Sản phẩm vay', t: 'src', wide: true },
+              { k: 'so_tk', l: 'Số tài khoản vay', t: 'src' },
+              /* chỉ hiện với hồ sơ thực tế dán từ Excel */
+              ...[['so_ku', 'Số khế ước'], ['so_hd_cha', 'Số hợp đồng cha'], ['loai_hd_cha', 'Loại hợp đồng cha'], ['nghiep_vu', 'Nghiệp vụ'], ['loai_tien', 'Loại tiền'], ['so_tien_gn', 'Số tiền giải ngân quy đổi'], ['cap_de_xuat', 'Cấp đề xuất tín dụng'], ['cap_phe_duyet', 'Cấp phê duyệt hồ sơ'], ['book', 'Phân loại book'], ['rui_ro', 'Phân loại rủi ro'], ['tiem_an', 'Tiềm ẩn'], ['no_xau', 'Phân loại nợ xấu'], ['khu_vuc', 'Khu vực'], ['dvkd_ql', 'Mã ĐVKD quản lý']].map(([k, l]) => ({ k, l, t: 'src', v: it => k in it })), { k: 'san_pham', l: 'Sản phẩm vay', t: 'src', wide: true },
               { k: 'du_no', l: 'Dư nợ', t: 'src' }, { k: 'thoi_gian', l: 'Thời gian vay', t: 'src' },
               { k: 'ngay_gn', l: 'Ngày giải ngân', t: 'src' }, { k: 'ngay_tt', l: 'Ngày tất toán', t: 'src' },
               { k: 'lich_tt', l: 'Lịch thanh toán', t: 'src' }, { k: 'nghia_vu', l: 'Nghĩa vụ thanh toán', t: 'src' },
@@ -6630,7 +6531,7 @@
       const form = `<div class="card n1">${tabs}<h2 class="n1h">${svg(sc.ico, 20)}<span class="hd-t">${esc(sc.title)}</span></h2>${body}${actionBar(c)}</div>`;
       /* v1.16.2: màn hình hẹp, màn hình 2–5 – thay vì ẩn hẳn, Thông tin chung thu gọn thành một dòng tóm tắt, bấm để mở */
       const gGrid = (general.match(/<div class="grid">[\s\S]*<\/div><\/div><\/div>$/) || [''])[0].replace(/<\/div><\/div>$/, '');
-      const gmini = `<details class="card gmini" ${VIEW.gOpen ? 'open' : ''}><summary><span class="gm-t">${sico('chung')}<b>Thông tin chung của khách hàng</b></span><span class="gm-s">Nhóm ${c.debtGroup} · QH ${c.dpd} ngày · Dư nợ ${fmt(c.debt)}${c.officer ? ' · CV ' + esc(c.officer) : ''}</span></summary>${gGrid}</details>`;
+      const gmini = `<details class="card gmini" ${VIEW.gOpen ? 'open' : ''}><summary><span class="gm-t">${sico('chung')}<b>Thông tin chung của khách hàng</b></span><span class="gm-s">Dư nợ ${fmt(c.debt)}${c.officer ? ' · CV ' + esc(c.officer) : ''}</span></summary>${gGrid}</details>`;
       return `<div class="detail" data-n1 data-dt="${cur}"><div class="pane-a">${head}${cur === 'kh' ? '' : gmini}${general.replace('data-g="chung"', 'data-g="kh"')}</div><div class="pane-b">${form}</div></div>`;
     }
     /* Điền mẫu nhóm 1: chỉ trường đang hiển thị, còn trống, giá trị hợp lệ */
@@ -6682,17 +6583,8 @@
     /* Xuất hồ sơ nhóm 1 ra Excel (CSV UTF-8): từng màn hình, từng trường */
     const N1_PII = ['ho_ten', 'nam_sinh', 'cif', 'sdt', 'email', 'dc_thuong_tru', 'dc_tam_tru', 'ten', 'mst'];
     function exportN1(c) {
-      const n = c.data.n1;
       exportDialog(`Hồ sơ ${c.cif} – 5 màn hình`, 0, masked => {
-        const lines = [['Màn hình', 'Nhóm thông tin', 'Trường', 'Giá trị']];
-        n1Walk(c, (sc, s, f, o, p) => {
-          let v = f.t === 'computed' ? f.calc(n, o) : o[f.k];
-          if (masked && N1_PII.includes(f.k) && !(f.k === 'ho_ten' && c.type === 'DN')) v = f.k === 'cif' ? maskCif(v) : f.k === 'ho_ten' || f.k === 'ten' ? maskName(v, 'CN') : maskText(v);
-          const idx = p.match(/^n1\.\w+\.(\d+)\./); const grp = s.repeat ? s.item(+idx[1], o) : s.title;
-          lines.push([sc.title, grp, f.l, Array.isArray(v) ? v.join('; ') : v == null ? '' : f.pct ? fmtNum(v, 2) + '%' : f.t === 'date' ? isoToVn(v) : v]);
-        });
-        lines.push([], [`KH ${masked ? maskCif(c.cif) : c.cif} – trạng thái ${stLabel(c)} – người xuất ${ME.id} – ${now()} – ${masked ? 'đã che thông tin cá nhân' : 'đầy đủ thông tin cá nhân'} – ${APP.name} v${APP.version} – dữ liệu giả lập`]);
-        downloadCsv(lines, `THN_NHOM1_${masked ? maskCif(c.cif).replace(/\*/g, 'x') : c.cif}.csv`);
+        saveBlob(xlsxBlob(hoSoRows(c, masked)), `THN_NHOM1_${masked ? maskCif(c.cif).replace(/\*/g, 'x') : c.cif}.xlsx`);
         log(`Xuất file Excel hồ sơ nhóm 1 · ${masked ? 'che thông tin cá nhân' : 'đầy đủ thông tin cá nhân'}`, c.cif); toast(`Đã xuất hồ sơ ${c.cif}${masked ? ', thông tin cá nhân đã che' : ''}.`);
       });
     }
@@ -6711,15 +6603,8 @@
        ========================================================= */
     function buildStaging() {
       // File mẫu lô tháng 12: các thay đổi để demo luồng NV01, NV05
-      const rows = [
-        { cif: '121376604', change: 'Số liệu', detail: 'Dư nợ 3.732.239.746 → 3.650.000.000; số ngày QH 125 → 155', apply: c => { c.debt = 3650000000; c.dpd = 155; } },
-        { cif: '121369330', change: 'Đổi ĐVKD', detail: 'CN Tân Bình (1000) → CN Quận 1 (2000)', apply: null, toUnit: '2000' },
-        { cif: '121388002', change: 'Rời M3', detail: 'Không còn trong lô (đã trả hết nợ quá hạn)' },
-        { cif: '130077001', change: 'KH mới vào M3', detail: 'CONG TY CP THUC PHAM AN KHANG – DN – CN Tân Bình – chuyên viên khoa.vd (segment CN ⇒ không hợp lệ, vào hàng đợi phân giao lại)', isNew: true },
-        { cif: '130045512', change: 'Số liệu', detail: 'Tiến độ DCS 05_KK_Đã có Bản án → 07_THA_Đã nộp đơn THA', apply: c => { c.dcs.step = '07_THA_Đã nộp đơn THA'; c.dcs.date = '20/11/2026'; } },
-        { cif: '999', change: 'Lỗi', detail: 'Dòng 47: CIF trống, bỏ qua', error: true }
-      ];
-      return { id: 'L-2026-12', asOf: '30/11/2026', status: 'STAGED', maker: ME.id, rows, historyVisible: DB.settings.historyVisibleDefault };
+      const rows = [];
+      return { id: 'L-2026-12', asOf: '30/11/2026', status: 'STAGED', maker: ME.id, rows: isReal() ? [] : rows, historyVisible: DB.settings.historyVisibleDefault };
     }
     function applyBatch(b) {
       for (const r of b.rows) {
@@ -6727,10 +6612,10 @@
         const c = getC(r.cif);
         if (r.isNew) {
           const n = {
-            cif: r.cif, name: 'CONG TY CP THUC PHAM AN KHANG', type: 'DN', unit: '1000', officer: '', debtGroup: 3, dpd: 95, debt: 2100000000,
+            cif: r.cif, name: 'CONG TY CP THUC PHAM AN KHANG', type: 'DN', unit: '2246', officer: '', debtGroup: 3, dpd: 95, debt: 2100000000,
             module: 'M3', archived: false, tsbdSrc: [], dcs: { step: '01_Chưa nộp đơn', date: '—', officer: '' }, status: 'NEW', data: blankData([]),
             versions: [], returnReason: '', submittedBy: '', lastEditor: '', claimedBy: '', sourceChanged: false, batch: b.id,
-            alloc: [{ unit: '1000', from: b.asOf, to: null, visible: true }], lastEval: '', reassign: true, reassignReason: 'Chuyên viên trong file sai segment'
+            alloc: [{ unit: '2246', from: b.asOf, to: null, visible: true }], lastEval: '', reassign: true, reassignReason: 'Chuyên viên trong file sai segment'
           };
           DB.customers.push(n); slaOpen(n, 'S1', ck1Owner(n, false)); notify(checkersOf(n), 'intake', n, `Hồ sơ mới ${n.cif} – ${n.name} chờ phân giao (${n.reassignReason})`); continue;
         }
@@ -7082,6 +6967,7 @@
     function diffMap(c) { return Object.fromEntries((c.sourceDiff || []).map(d => [d.k, d])); }
     function srcInput(c, key, label, val, dm, tags = []) {
       const d = dm[key], f = SRC_FIELDS.find(x => x.k === key);
+      if (c.real && (key === 'debtGroup' || key === 'dpd')) val = '—';   /* không có trong dữ liệu dán vào */
       const show = v => f && f.fmt ? f.fmt(v) : v;
       const rawVal = d ? show(d.to) : val;
       const dispVal = typeof pii === 'function' ? pii(c, key, rawVal) : rawVal;
@@ -7155,7 +7041,7 @@
     ${diffCard(c)}</div>`;
       const general = `<div class="card" data-g="chung"><div class="sec cq" id="sec-chung" style="margin:0;border:0;padding:0"><div class="hd">${sico('chung')}<span class="hd-t">Thông tin chung của khách hàng</span></div><div class="grid">
     ${srcInput(c, 'cif', 'Số CIF', c.cif, dm)}${srcInput(c, 'name', 'Tên khách hàng', c.name, dm)}${isHO(ME) ? srcInput(c, 'sol', 'SOL', c.unit, dm) : ''}
-    ${srcInput(c, 'unitname', 'Tên ĐVKD', UNITS[c.unit].name, dm)}${srcInput(c, 'debtGroup', 'Nhóm nợ', c.debtGroup, dm)}${srcInput(c, 'dpd', 'Số ngày quá hạn', c.dpd, dm)}
+    ${srcInput(c, 'unitname', 'Tên ĐVKD', UNITS[c.unit].name, dm)}${srcInput(c, 'debtGroup', 'Nhóm nợ', '—', dm)}${srcInput(c, 'dpd', 'Số ngày quá hạn', '—', dm)}${srcInput(c, 'region', 'Khu vực', 'KV ĐÔNG HCM', dm)}${srcInput(c, 'unit', 'Mã ĐVKD quản lý', '2101', dm)}
     ${srcInput(c, 'debt', 'Tổng dư nợ', fmt(c.debt), dm)}${srcInput(c, 'type', 'Loại hình', c.type === 'CN' ? 'Cá nhân' : 'Doanh nghiệp', dm)}
     ${srcInput(c, 'batch', 'Lô dữ liệu', c.batch, dm)}${srcInput(c, 'officer', 'Chuyên viên phụ trách', c.officer || '—', dm)}</div></div></div>`;
       if (isN1(c)) return renderN1(c, head, general, editable);
@@ -7759,7 +7645,7 @@
     const lngCls = () => ''; /* v1.17.0: không xếp chồng theo độ dài nhãn cố định nữa – fitLabels đo nội dung thực */
     const fico = k => FIELD_ICON[k] && pref().fieldIcons ? `<span class="fi">${svg(FIELD_ICON[k], isMobSet() ? 18 : 16)}</span>` : '';
     const sico = k => SEC_ICON[k] && pref().secIcons ? `<span class="si-ico">${svg(SEC_ICON[k], isMobSet() ? 26 : 18)}</span>` : '';
-    const PANELS = { help: 'Kịch bản thử', flow: 'Quy trình', log: 'Nhật ký', settings: 'Thiết lập', users: 'Người dùng', about: 'Phiên bản' };
+    const PANELS = { flow: 'Quy trình', log: 'Nhật ký', settings: 'Thiết lập', users: 'Người dùng', about: 'Phiên bản' };
     const kindOf = key => key.split(':')[0];
     function panelTitle(key) {
       const [k, a, b] = key.split(':');
@@ -7783,108 +7669,14 @@
       render();
     }
 
-    const SCN = [
-      {
-        t: 'SLA, phân giao và lịch sử thay đổi (v1.16)', steps: [
-          { x: 'Checker1 hung.cm – Trang chủ: nhóm Quá hạn SLA / Sắp đến hạn, cột Quá hạn theo nhân viên', user: 'hung.cm', nav: 'home' },
-          { x: 'Danh sách 2 lọc Quá hạn: LE VAN D quá hạn phân giao (S1, cấp 3 đỏ đậm), SAO VIET quá hạn nhập liệu (S2)', user: 'hung.cm', nav: 'list', tab: 'overdue', act: 'flt:sla:over' },
-          { x: 'Checker2 minh.nv phân giao LE VAN D cho nghia.dt02 → đóng S1, mở S2 cho nghia.dt02 (ghi Người giao)', user: 'minh.nv', open: '121388002', act: 'assign:nghia.dt02' },
-          { x: 'Lọc "Do tôi giao" ở danh sách 2', user: 'minh.nv', nav: 'list', tab: 'overdue', act: 'flt:by:me' },
-          { x: 'Sang ngày làm việc tiếp theo, job SLA 07:00 gửi cảnh báo theo cấp độ (xem chuông)', user: 'hung.cm', nav: 'home', act: 'nextday' },
-          { x: 'khoa.vd nghỉ việc (file import user khoá tài khoản) → hồ sơ của khoa.vd vào Cần phân giao lại, SLA nhập liệu dừng, mở S1 cho Checker1 quản lý', user: 'minh.nv', nav: 'home', act: 'resign:khoa.vd' },
-          { x: 'Lãnh đạo ĐVKD minh.nv (Checker2) bấm "Giao lại" ở dòng khoa.vd, giao toàn bộ cho nghia.dt02 (người mới có đồng hồ SLA mới)', user: 'minh.nv', nav: 'home', act: 'reassignall:khoa.vd:nghia.dt02' },
-          { x: 'Checker1 hung.cm mở NGUYEN VAN A → Lịch sử: so sánh version 1 với bản chờ duyệt, đổi kiểu Song song / Gộp', user: 'hung.cm', open: '121376604', act: 'hist' },
-          { x: 'Maker nghia.dt02 mở PHAM VAN F, màn hình Đánh giá: trường Chứng từ đính kèm (tối đa 3 tệp, 10 MB, PDF / ảnh)', user: 'nghia.dt02', open: '121376700', act: 'n1s:dg' },
-          { x: 'Bật chia đều hồ sơ cho Checker1 (giao mềm, Phase 1.1) và watermark ở panel Thiết lập', user: 'minh.nv', nav: 'home', act: 'settings' }]
-      },
-      {
-        t: 'Luồng cập nhật thông tin chi nhánh (theo sơ đồ)', steps: [
-          { x: 'Checker1 thao.nt tiếp nhận hồ sơ mới 121400871, giữ người xử lý khoa.vd', user: 'thao.nt', open: '121400871', act: 'accept' },
-          { x: 'Checker2 minh.nv tiếp nhận hồ sơ mới 121377001 (nợ thông thường), chuyển người xử lý sang nghia.dt02', user: 'minh.nv', open: '121377001', act: 'assign:nghia.dt02' },
-          { x: 'Maker nghia.dt02 nhập thông tin đánh giá và lưu (chưa hoàn tất)', user: 'nghia.dt02', open: '121377001', act: 'fill' },
-          { x: 'Hoàn tất → chuyển duyệt', user: 'nghia.dt02', open: '121377001', act: 'submit' },
-          { x: 'Checker1 hung.cm tiếp nhận và kiểm tra', user: 'hung.cm', open: '121377001', act: 'claim' },
-          { x: 'Kết quả: từ chối, nhập lý do → hồ sơ về Maker', user: 'hung.cm', open: '121377001', act: 'return' },
-          { x: 'Maker nhập bổ sung, lưu và chuyển duyệt lại', user: 'nghia.dt02', open: '121377001', act: 'fillsubmit' },
-          { x: 'Checker1 tiếp nhận, đồng ý và phê duyệt → vào danh sách KH đã phê duyệt', user: 'hung.cm', open: '121377001', act: 'approve' },
-          { x: 'Xem danh sách 5. KH đã phê duyệt', user: 'hung.cm', nav: 'list', tab: 'approved' }]
-      },
-      {
-        t: 'KH nợ thông thường (nhóm 1) – 5 màn hình theo UI-NHOM1', steps: [
-          { x: 'Maker nghia.dt02 mở KH mẫu 121376360 (đã nhập theo file UI-NHOM1): màn hình 1 Thông tin KH vay, người liên quan, doanh nghiệp liên quan', user: 'nghia.dt02', open: '121376360' },
-          { x: 'Màn hình 2 Năng lực tài chính: tổng thu nhập, chi phí, thặng dư, DTI tự tính; DTI > 70% cảnh báo vàng', user: 'nghia.dt02', open: '121376360', act: 'n1s:tc' },
-          { x: 'Màn hình 3 Khoản nợ, 4 TSBĐ: dữ liệu nguồn khoá, chỉ nhập phần mục đích sử dụng vốn và đánh giá TSBĐ', user: 'nghia.dt02', open: '121376360', act: 'n1s:td' },
-          { x: 'Màn hình 5 Đánh giá: đề xuất chọn nhiều, mỗi đề xuất có ô chi tiết; Gửi duyệt', user: 'nghia.dt02', open: '121376360', act: 'submit' },
-          { x: 'Checker2 minh.nv tiếp nhận kiểm tra và phê duyệt → version có đủ 5 màn hình', user: 'minh.nv', open: '121376360', act: 'approve' },
-          { x: 'Maker lan.pt mở KHDN nhóm 1 130080111, Gửi duyệt khi chưa nhập → tab có lỗi hiện số đỏ, tự mở màn hình lỗi đầu tiên', user: 'lan.pt', open: '130080111', act: 'submit' },
-          { x: 'Điền mẫu toàn bộ 5 màn hình (đúng quy tắc KHDN), rồi xuất file Excel hồ sơ', user: 'lan.pt', open: '130080111', act: 'fill' },
-          { x: 'Chọn thêm đề xuất "Hạ dư nợ" → ô chi tiết bắt buộc hiện ra (N1-R10)', user: 'lan.pt', open: '130080111', act: 'n1dx' }]
-      },
-      {
-        t: 'Trang chủ, thông báo, phân quyền xuất', steps: [
-          { x: 'Maker nghia.dt02 vào Trang chủ: việc cần xử lý theo ưu tiên, tiến độ hồ sơ của tôi; chuông có thông báo hồ sơ đã duyệt', user: 'nghia.dt02', nav: 'home' },
-          { x: 'Maker nghia.dt02 điền và gửi duyệt KH 121376700 (nợ thông thường) → hồ sơ rời danh sách 1, sang danh sách 3; Checker nhận thông báo chờ duyệt', user: 'nghia.dt02', open: '121376700', act: 'fillsubmit' },
-          { x: 'Checker1 hung.cm từ chối hồ sơ 121376700 kèm lý do', user: 'hung.cm', open: '121376700', act: 'return' },
-          { x: 'Maker nghia.dt02: chuông báo bị từ chối, bấm thông báo để mở hồ sơ và lý do; hồ sơ nằm ở danh sách 4, không còn ở 1, 2, 3', user: 'nghia.dt02', nav: 'home' },
-          { x: 'Checker2 minh.nv: Trang chủ có tiến độ theo từng nhân viên của đơn vị', user: 'minh.nv', nav: 'home' },
-          { x: 'HO Checker: tiến độ theo ĐVKD; xuất Excel được chọn che hoặc đầy đủ thông tin cá nhân', user: 'ho.checker', nav: 'home' }]
-      },
-      {
-        t: 'Maker cập nhật và chuyển duyệt (KHDN)', steps: [
-          { x: 'Maker CN Tân Bình mở KH 130050090: có nhóm "Thông tin doanh nghiệp", danh mục rủi ro kiểu DN', user: 'nghia.dt02', open: '130050090' },
-          { x: 'Chuyển duyệt khi chưa nhập → các trường thiếu được đánh dấu đỏ', user: 'nghia.dt02', open: '130050090', act: 'submit' },
-          { x: 'Điền mẫu toàn bộ trường còn trống (đúng quy tắc KHDN)', user: 'nghia.dt02', open: '130050090', act: 'fill' },
-          { x: 'Đổi "Có thu hồi toàn bộ nợ gốc" Có ↔ Không: nhóm "Nguồn trả nợ" / "Lý do" ẩn hiện theo', user: 'nghia.dt02', open: '130050090', act: 'toggle' },
-          { x: 'Thu gốc lớn hơn tổng dư nợ → cảnh báo vàng, không chặn; Tổng tự tính', user: 'nghia.dt02', open: '130050090', act: 'overdebt' },
-          { x: 'Chuyển duyệt thành công', user: 'nghia.dt02', open: '130050090', act: 'submit' }]
-      },
-      {
-        t: 'Phạm vi theo segment', steps: [
-          { x: 'lan.pt (segment DN) chỉ thấy KHDN mình phụ trách; không có nút lọc KHCN / KHDN, cột Loại KH; không có quyền xuất nên không có nút Xuất Excel', user: 'lan.pt', nav: 'list', tab: 'overdue' },
-          { x: 'khoa.vd (segment CN) chỉ thấy KHCN; các chức năng KHDN được ẩn', user: 'khoa.vd', nav: 'list' },
-          { x: 'So sánh: Checker1 hung.cm (cả hai segment) có nút lọc Tất cả / KHCN / KHDN', user: 'hung.cm', nav: 'list' }]
-      },
-      {
-        t: 'Duyệt và từ chối phê duyệt', steps: [
-          { x: 'Checker1 tiếp nhận kiểm tra KH 121376604 và từ chối kèm lý do', user: 'hung.cm', open: '121376604', act: 'return' },
-          { x: 'Maker thấy lý do ở đầu form, bổ sung rồi chuyển duyệt lại', user: 'nghia.dt02', open: '121376604', act: 'fillsubmit' },
-          { x: 'Checker1 duyệt → tạo version mới', user: 'hung.cm', open: '121376604', act: 'approve' },
-          { x: 'Mở version vừa duyệt ở bảng phụ để đối chiếu', user: 'hung.cm', open: '121376604', act: 'openver' }]
-      },
-      {
-        t: 'Người duyệt ≠ người sửa cuối', steps: [
-          { x: 'Maker lan.pt điền đủ KH 130045512 (KHDN), chưa chuyển duyệt', user: 'lan.pt', open: '130045512', act: 'fill' },
-          { x: 'Checker1 hung.cm sửa một trường (người đại diện)', user: 'hung.cm', open: '130045512', act: 'editone' },
-          { x: 'Maker chuyển duyệt, không sửa thêm', user: 'lan.pt', open: '130045512', act: 'submit' },
-          { x: 'Checker1 thử duyệt → bị chặn vì là người sửa cuối', user: 'hung.cm', open: '130045512', act: 'approve' },
-          { x: 'Checker2 duyệt được; có thể tắt ràng buộc ở panel Thiết lập để so sánh', user: 'minh.nv', open: '130045512', act: 'approve', panel: 'settings' }]
-      },
-      {
-        t: 'Phân giao', steps: [
-          { x: 'Checker1 mở danh sách Chờ tiếp nhận / phân giao', user: 'hung.cm', nav: 'list', tab: 'intake' },
-          { x: 'Giao KHCN 121388002 cho lan.pt (segment DN) → bị từ chối', user: 'hung.cm', open: '121388002', act: 'assign:lan.pt' },
-          { x: 'Giao cho nghia.dt02 → thành công, hồ sơ rời hàng đợi', user: 'hung.cm', open: '121388002', act: 'assign:nghia.dt02' }]
-      },
-      {
-        t: 'Import lô, nguồn đổi, đổi ĐVKD', steps: [
-          { x: 'HO Maker nạp lô tháng 12 và gửi duyệt (không tự duyệt được)', user: 'ho.maker', nav: 'import', act: 'impsubmit' },
-          { x: 'HO Checker duyệt và áp dụng', user: 'ho.checker', nav: 'import', act: 'impapprove' },
-          { x: 'Checker1 mở KH 121376604: thấy trường nguồn đổi, bấm tên trường để nhảy tới vị trí', user: 'hung.cm', open: '121376604' },
-          { x: 'KH 121388002 rời M3; KH mới 130077001 vào danh sách Chờ tiếp nhận / phân giao', user: 'minh.nv', nav: 'list', tab: 'intake' }]
-      },
-      {
-        t: 'Xem lại sau chuyển ĐVKD', steps: [
-          { x: 'Sau kịch bản Import lô: lãnh đạo CN Tân Bình mở danh sách KH đã chuyển đi → 121369330 chỉ đọc', user: 'minh.nv', nav: 'list', tab: 'former' },
-          { x: 'Lãnh đạo CN Quận 1 thấy KH trong Chờ tiếp nhận / phân giao, có cả version cũ', user: 'tuan.pq', nav: 'list', tab: 'intake' },
-          { x: 'Maker (cấp cá nhân) không có danh sách xem lại', user: 'nghia.dt02', nav: 'list' }]
-      }
-    ];
+    const SCN = [];
     const ACT_LABEL = {
       accept: 'Tiếp nhận', claim: 'Tiếp nhận kiểm tra', n1dx: 'Thêm đề xuất Hạ dư nợ', submit: 'Chuyển duyệt', fill: 'Điền mẫu', toggle: 'Đổi Có/Không', overdebt: 'Nhập vượt dư nợ', return: 'Từ chối', fillsubmit: 'Điền + chuyển duyệt',
       approve: 'Duyệt', openver: 'Mở version', editone: 'Sửa 1 trường', impsubmit: 'Nạp + gửi duyệt', impapprove: 'Duyệt lô', nextday: 'Sang ngày LV tiếp theo', hist: 'Mở Lịch sử', settings: 'Mở Thiết lập'
     };
     const actLabel = a => a.startsWith('flt:') ? ({ 'flt:sla:over': 'Lọc Quá hạn', 'flt:by:me': 'Lọc Do tôi giao' }[a] || 'Lọc') : a.startsWith('resign:') ? 'Nghỉ việc ' + a.split(':')[1] : a.startsWith('reassignall:') ? 'Giao lại → ' + a.split(':')[2] : a.startsWith('assign:') ? 'Giao ' + a.split(':')[1] : a.startsWith('n1s:') ? 'Mở màn hình ' + N1.find(s => s.code === a.slice(4)).short : ACT_LABEL[a];
     function panelHelp() {
+      if (isReal()) return '<p class="mut">Đang dùng hồ sơ thực tế: không có kịch bản thử.</p>';
       return `<p class="mut"><b>Mở</b>: đổi người dùng và mở đúng màn hình để tự thao tác. <b>⚡ Tự làm</b>: mở màn hình rồi thực hiện luôn thao tác của bước (điền mẫu, chuyển duyệt, duyệt…). Bảng phụ giữ nguyên khi đổi người dùng.</p>
     ${SCN.map((s, i) => {
         const done = s.steps.filter((_, j) => DOCK.done[`${i}.${j}`]).length;
@@ -8321,6 +8113,7 @@
     <label class="opt"><input type="checkbox" class="sw" data-set="fourEyesLastEditor" ${DB.settings.fourEyesLastEditor ? 'checked' : ''}><span>Ràng buộc <b>người duyệt ≠ người sửa cuối</b> (toàn hệ thống). Người duyệt ≠ người lập luôn áp dụng.</span></label>
     <label class="opt"><input type="checkbox" class="sw" data-set="historyVisibleDefault" ${DB.settings.historyVisibleDefault ? 'checked' : ''}><span>Mặc định <b>cho đơn vị cũ xem lại</b> khi KH đổi ĐVKD</span></label>
     ${slaSettingsHtml()}
+    ${realSettingsHtml()}
     ${typeof idleSettingsHtml === 'function' ? idleSettingsHtml() : ''}
     ${typeof authDemoClockHtml === 'function' ? authDemoClockHtml() : ''}
     <div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--line)"><b>Hiển thị của ${esc(ME.id)}</b> <span class="mut">(theo người dùng)</span>${prefHtml()}</div>
@@ -9020,7 +8813,7 @@
       const x = out.length; out += `xref\n0 ${obj.length + 1}\n0000000000 65535 f \n${off.map(n => String(n).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${obj.length + 1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;
       return new Blob([out], { type: 'application/pdf' });
     }
-    function saveBlob(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+    function saveBlob(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 60000); }   /* iPhone: chờ người dùng xác nhận tải */
     function downloadFile(c, id) {
       const x = findFile(c, id); if (!x) return;
       log(`Tải tệp ${x.name}`, c.cif); toast(`Đã tải ${x.name}. Lượt tải được ghi nhật ký.`);
@@ -9087,111 +8880,11 @@
 
     /* ===== Dữ liệu SLA, người giao, lịch sử mẫu cho bộ dữ liệu khởi tạo ===== */
     function seedV116(D) {
-      const C = D.customers, g = cif => C.find(c => c.cif === cif), mg = c => (USERS.find(u => u.id === c.officer) || {}).manager || '';
-      const S = (cif, st, start, owner, done) => { const c = g(cif); if (!c) return; c.sla = c.sla || []; const days = slaDays(c, st); const s = { st, owner, start, due: wdAdd(start, days), days, end: null, why: '' }; if (done) { s.end = done; s.why = 'done'; s.onTime = done <= s.due; } c.sla.push(s); };
-      const A = (cif, by, at) => { const c = g(cif); if (c) { c.assignedBy = by; c.assignedAt = at; } };
-      // Đã phê duyệt (v1 ngày 28/11)
-      A('121369330', 'minh.nv', '2026-11-20'); S('121369330', 'S1', '2026-11-19', 'thao.nt', '2026-11-20'); S('121369330', 'S2', '2026-11-20', 'hung.cm', '2026-11-25'); S('121369330', 'S3', '2026-11-25', 'minh.nv', '2026-11-28');
-      // Chờ duyệt: đã có v1 (17/11), mở cập nhật mới 26/11, gửi duyệt 01/12, S3 đến hạn hôm nay
-      A('121376604', 'hung.cm', '2026-11-10'); S('121376604', 'S1', '2026-11-09', 'hung.cm', '2026-11-10'); S('121376604', 'S2', '2026-11-10', 'nghia.dt02', '2026-11-13'); S('121376604', 'S3', '2026-11-13', 'hung.cm', '2026-11-17');
-      S('121376604', 'S2', '2026-11-26', 'nghia.dt02', '2026-12-01'); S('121376604', 'S3', '2026-12-02', 'hung.cm');
-      // Đang nhập liệu: phân giao (S1) rồi nhập (S2)
-      [['130045512', '2026-11-28'], ['130050090', '2026-12-03'], ['121500777', '2026-11-20'], ['130060333', '2026-12-01'], ['121376700', '2026-11-26'], ['130080111', '2026-12-02'], ['130080222', '2026-12-03'], ['121376360', '2026-12-01']]
-        .forEach(([cif, d]) => { const c = g(cif); A(cif, mg(c), d); S(cif, 'S1', wdSub(d, 1), mg(c), d); S(cif, 'S2', d, c.officer); });
-      // Chờ tiếp nhận / phân giao (S1)
-      S('121400871', 'S1', '2026-12-04', 'thao.nt'); S('121377001', 'S1', '2026-12-02', 'thao.nt'); S('121388002', 'S1', '2026-11-27', '');
-      // Lịch sử mẫu: KH 121376604 có version 1 cũ và một lần gửi duyệt
-      const a = g('121376604');
-      const v1 = clone(a.data); Object.assign(v1, { hop_tac: 'Không liên hệ được', thu_goc: 2, thu_lai: 0.2, tg_du_kien: '2027-12', ly_do_kt: 'KH mất nguồn thu nhập', buoc_tt: '02_KK_Đã nộp đơn', han_tt: '2026-12-15', chung_tu_dk: [] });
-      v1.tsbd = clone(a.data.tsbd); v1.tsbd[0].rui_ro_ts = []; v1.tsbd[0].ly_do_kb = 'Đang tranh chấp ranh đất';
-      a.versions.unshift({ no: 1, data: v1, owner: '1000', by: 'nghia.dt02', approvedBy: 'hung.cm', at: '17/11/2026 10:05', batch: 'L-2026-11' });
-      a.data.chung_tu_dk = [{ id: 'seed1', name: 'Bien_ban_lam_viec_KH_15-10-2026.pdf', size: 482133, type: 'application/pdf' }, { id: 'seed2', name: 'Anh_hien_trang_TSBD.jpg', size: 1835008, type: 'image/jpeg' }];
-      a.snaps = [{ at: '13/11/2026 16:12', by: 'nghia.dt02', data: clone(v1) }, { at: '01/12/2026 15:40', by: 'nghia.dt02', data: clone(a.data) }];
-      a.lastEval = '17/11/2026';
-      a.reopens = [{ reason: 'Có thông tin mới về KH', note: 'Thăm gặp KH 25/11, KH đề xuất bán TSBĐ' }];
-      const b2 = g('121369330'); b2.snaps = [{ at: '25/11/2026 15:30', by: 'hung.cm', data: clone(b2.versions[0].data) }]; b2.lastEditor = 'hung.cm';
       Object.assign(D.settings, { sla: { ...SLA_DEF }, slaDistribute: false, watermark: true });
       D.clock = CLOCK0;
-      genSamples(D);
-      /* Dòng thời gian khớp chuỗi giai đoạn SLA / version / lần gửi duyệt cho toàn bộ 200 KH */
-      const init = D.log.filter(l => !l.cif);
-      /* KH dựng tay đã nhập liệu: có sẵn tệp đính kèm (cùng tệp ở mọi mốc nên không sinh thay đổi giả) */
-      D.customers.filter(c => !c.sample && (c.versions.length || ['PENDING', 'APPROVED', 'RETURNED'].includes(c.status))).forEach(c => {
-        const n1 = isN1(c); fileKeys(c).forEach(k => { const F = sampleFiles(c, k), put = d => { const o = n1 ? d.n1 : d; if (o && !(o[k] || []).length) o[k] = clone(F); };
-        put(c.data); c.versions.forEach(v => put(v.data)); (c.snaps || []).forEach(x => put(x.data)); });
-      });
-      D.log = [...init, ...D.customers.flatMap(buildTimeline).sort((x, y) => x._k < y._k ? 1 : -1).map(({ _k, ...l }) => l)];
+      const days = slaDays(D.customers[0], 'S2');
+      D.customers[0].sla = [{ st: 'S2', owner: 'do.nk',start: CLOCK0, due: wdAdd(CLOCK0, days), days, end: null, why: '' }];
     }
-
-    /* ===== v1.16.3 – Lịch sử thực tế cho dữ liệu demo: giai đoạn SLA, version, lần gửi duyệt, dòng thời gian khớp nhau ===== */
-    function mkSla(c, st, start, owner, end) { const days = slaDays(c, st), o = { st, owner: owner || '', start, due: wdAdd(start, days), days, end: end || null, why: end ? 'done' : '' }; if (end) o.onTime = end <= o.due; return o; }
-    /* Giờ thao tác tất định theo hồ sơ / ngày / loại (08:00–17:30) */
-    function hm(cif, iso, salt) { let h = salt * 7919; for (const ch of cif + iso) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const m = 8 * 60 + 5 + h % 565; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
-    /* Bản trước của dữ liệu: đổi 2–4 trường đang có giá trị sang giá trị hợp lệ khác */
-    function mutateData(c, data, rnd) {
-      const d = clone(data), tmp = { ...c, data: d }, cand = [];
-      if (d.n1 && isN1(c)) n1Walk(tmp, (sc, s, f, o) => { if (f.t === 'select' && Array.isArray(f.o) && f.o.length > 1 && o[f.k]) cand.push([o, f.k, f.o]); else if (f.t === 'number' && o[f.k] !== '' && o[f.k] != null) cand.push([o, f.k, 'num']); else if (f.t === 'textarea' && o[f.k]) cand.push([o, f.k, 'txt']); });
-      else {
-        const x = ctx(c);
-        for (const s of FORM) { if (s.src || s.repeat || (s.visible && !s.visible(d, x))) continue; s.fields.forEach(f => { if (f.visible && !f.visible(d, x)) return; const o = f.o ? optList(f, c) : null; if (f.t === 'select' && o && o.length > 1 && d[f.k] && !f.users) cand.push([d, f.k, o]); else if (f.t === 'number' && d[f.k] !== '') cand.push([d, f.k, 'num']); else if (f.t === 'month' && d[f.k]) cand.push([d, f.k, 'month']); else if (f.t === 'textarea' && d[f.k]) cand.push([d, f.k, 'txt']); }); }
-        (d.tsbd || []).forEach(it => { if (it.gt_du_kien !== '' && it.gt_du_kien != null) cand.push([it, 'gt_du_kien', 'num']); });
-      }
-      const fo = d.n1 && isN1(c) ? d.n1 : d;
-      fileKeys(c).forEach(k => {
-        const arr = fo[k]; if (!Array.isArray(arr) || !arr.length) return; const r = rnd();
-        if (r < 0.22 && arr.length > 1) fo[k] = arr.slice(0, -1);
-        else if (r < 0.55) { const j = Math.floor(rnd() * arr.length), x = arr[j]; if (x.doc) fo[k] = arr.map((y, i) => i === j ? { ...mkFile(c, k, +x.slot.split('-').pop(), x.doc, x.rev - 1, Math.floor(rnd() * 9999)), slot: x.slot } : y); }
-      });
-      const n = Math.min(cand.length, 3 + Math.floor(rnd() * 3));
-      for (let i = 0; i < n; i++) {
-        const [o, k, how] = cand.splice(Math.floor(rnd() * cand.length), 1)[0];
-        if (how === 'num') o[k] = +((Number(o[k]) || 1) * (0.7 + rnd() * 0.25)).toFixed(2);
-        else if (how === 'month') o[k] = '2028-' + String(1 + Math.floor(rnd() * 12)).padStart(2, '0');
-        else if (how === 'txt') o[k] = String(o[k]).split(/[,.;]/)[0];
-        else { const alt = how.map(v => typeof v === 'object' ? v.v : v).filter(v => v !== o[k]); if (alt.length) o[k] = alt[Math.floor(rnd() * alt.length)]; }
-      }
-      return d;
-    }
-    /* Dòng thời gian của một hồ sơ suy ra từ chuỗi giai đoạn SLA + version + lần gửi duyệt (giờ khớp với version / lần gửi) */
-    function buildTimeline(c) {
-      const E = [], ev = (iso, t, user, act, ref) => E.push({ iso, t, user, act, ref });
-      let vi = 0, si = 0;
-      (c.sla || []).forEach((s, i) => {
-        const prev = c.sla[i - 1], nx = c.sla[i + 1];
-        if (s.st === 'S1') ev(s.start, hm(c.cif, s.start, 1), i === 0 ? 'ho.checker' : 'system', i === 0 ? `Hội sở duyệt phiếu phân bổ KH về ${UNITS[c.unit].name} (lô ${periodOf(s.start).id}) – vào khay chung` : `Vào hàng đợi cần phân giao lại${c.reassignReason ? ' (' + c.reassignReason + ')' : ''}`);
-        if (s.st === 'S2' && prev && prev.st === 'S3') {
-          const r = (c.reopens || [])[vi - 1] || {};
-          if (r.reason === REOPEN_REASONS[0]) { const pb = periodOf(s.start); ev(pb.eff > prev.end ? pb.eff : s.start, '07:30', 'ho.checker', `Áp dụng lô ${pb.id}: dữ liệu nguồn thay đổi (dư nợ, số ngày quá hạn)`); }
-          ev(s.start, hm(c.cif, s.start, 2), s.owner, `Mở cập nhật mới từ version ${vi}${r.reason ? ' · lý do: ' + r.reason : ''}${r.note ? ' – ' + r.note : ''}`);
-        }
-        if (s.st === 'S2' || s.st === 'S4') {
-          const until = s.end || today(), span = wdBetween(s.start, until), nSave = s.end ? 1 + (span > 2 ? 1 : 0) : (c.lastEditor === s.owner ? 1 + (span > 1 ? 1 : 0) : 0);
-          for (let k = 0; k < nSave; k++) { const dd = wdAdd(s.start, Math.min(span, Math.round(span * (k + 1) / (nSave + 1)))); if (dd <= until) ev(dd, hm(c.cif, dd, 3 + k), s.owner, 'Lưu thông tin chỉnh sửa'); }
-        }
-        if (s.st === 'S3' && (s.end || c.claimedBy === s.owner)) { const dd = s.end && wdBetween(s.start, s.end) > 0 ? wdAdd(s.start, 1) : s.start; ev(dd, hm(c.cif, dd, 6), s.owner, 'Tiếp nhận kiểm tra hồ sơ chờ duyệt'); }
-        if (!s.end || s.why !== 'done') return;
-        if (s.st === 'S1') ev(s.end, hm(c.cif, s.end, 7), c.assignedBy || s.owner || 'minh.nv', c.assignedBy && c.assignedBy !== mgOfU(c.officer) ? `Phân giao: (chưa có) → ${c.officer}` : `Tiếp nhận hồ sơ, giữ người xử lý ${c.officer}`);
-        if (s.st === 'S2' || s.st === 'S4') { const sn = (c.snaps || [])[si++]; ev(s.end, hm(c.cif, s.end, 9), s.owner, s.st === 'S2' ? 'Chuyển duyệt' : 'Chuyển duyệt lại', sn); }
-        if (s.st === 'S3') {
-          if (nx && nx.st === 'S4') ev(s.end, hm(c.cif, s.end, 10), s.owner, 'Từ chối phê duyệt: ' + (s.reason || c.returnReason || 'Bổ sung thông tin'));
-          else { const v = c.versions[vi++]; ev(s.end, hm(c.cif, s.end, 11), s.owner, `Phê duyệt (tạo version ${vi})`, v); }
-        }
-      });
-      /* Giờ tăng dần theo đúng thứ tự nghiệp vụ; giờ của lần gửi duyệt / version lấy theo dòng thời gian */
-      const toM = t => +t.slice(0, 2) * 60 + +t.slice(3), toT = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
-      let pk = '';
-      E.forEach((e, i) => {
-        if (pk && (e.iso + ' ' + e.t) <= pk) { const [pi, pt] = pk.split(' '); if (e.iso === pi) e.t = toT(Math.min(18 * 60 + 25, toM(pt) + 8 + (i * 13) % 27)); }
-        pk = e.iso + ' ' + e.t;
-        if (e.ref) e.ref.at = dmy(e.iso) + ' ' + e.t;
-      });
-      if (c.versions.length) c.lastEval = c.versions[c.versions.length - 1].at.slice(0, 10);
-      return E.map(e => ({ at: dmy(e.iso) + ' ' + e.t, user: e.user, act: e.act, cif: c.cif, _k: e.iso + ' ' + e.t }));
-    }
-    const mgOfU = id => (USERS.find(u => u.id === id) || {}).manager || '';
-    /* ===== v1.16.1 – Bộ dữ liệu mẫu 200 KH (sinh tất định, số liệu giả lập) để thử phân trang, lọc, SLA, tiến độ ===== */
-    const SAMPLE_TOTAL = 200;
-    function wdSub(iso, n) { const d = dUTC(iso); let k = 0; while (k < n) { d.setUTCDate(d.getUTCDate() - 1); if (isWd(d)) k++; } return isoOf(d); }
     function genSamples(D) {
       let seed = 20261204; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
       const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1)), pick = a => a[Math.floor(rnd() * a.length)], chance = p => rnd() < p;
@@ -9205,12 +8898,12 @@
       const TS_DN = [['Nhà xưởng', ' KCN Tân Tạo', 5, 40], ['Kho bãi', ' Bình Dương', 3, 18], ['Dây chuyền sản xuất', '', 1, 8], ['QSDĐ thương mại', ' Thủ Đức', 6, 35], ['Xe tải', '', 0.6, 2.5]];
       const REASONS = ['Bổ sung lý do không đủ điều kiện bán TSBĐ', 'Cập nhật lại tiến độ xử lý nợ theo DCS', 'Bổ sung nguồn trả nợ và thời gian dự kiến thu', 'Đính kèm biên bản làm việc với khách hàng', 'Kiểm tra lại số tiền dự kiến thu gốc'];
       const C = D.customers, used = new Set(C.map(c => c.cif)), names = new Set(C.map(c => c.name));
-      const U = { '1000': { CN: ['nghia.dt02', 'khoa.vd'], DN: ['nghia.dt02', 'lan.pt'] }, '2000': { CN: ['an.lt'], DN: ['an.lt'] } };
+      const U = { '2246': { CN: ['nghia.dt02', 'khoa.vd'], DN: ['nghia.dt02', 'lan.pt'] }, '2000': { CN: ['an.lt'], DN: ['an.lt'] } };
       const T0 = today(), meSave = ME, logLen = D.log.length;
       const mgOf = id => (USERS.find(u => u.id === id) || {}).manager || '';
       let k = 0;
       while (C.length < SAMPLE_TOTAL && k++ < 1000) {
-        const type = chance(0.6) ? 'CN' : 'DN', unit = chance(0.72) ? '1000' : '2000';
+        const type = chance(0.6) ? 'CN' : 'DN', unit = chance(0.72) ? '2246' : '2000';
         let name;
         do { name = type === 'CN' ? `${pick(HO)} ${pick(DEM)} ${pick(TEN)}` : `${pick(DN1)} ${pick(DN2)} ${pick(DN3)}`; } while (names.has(name)); names.add(name);
         let cif; do { cif = (type === 'CN' ? '1214' : '1301') + String(ri(10000, 99999)); } while (used.has(cif)); used.add(cif);
@@ -9280,12 +8973,12 @@
         fill();
         const nSub = seq.filter(q => (q.k === 'S2' || q.k === 'S4') && !q.open).length;
         const states = [clone(c.data)]; for (let i = 1; i < Math.max(1, nSub); i++) states.unshift(mutateData(c, states[0], rndC));
-        const approver = unit === '1000' ? (mg === 'thao.nt' ? 'thao.nt' : chance(0.7) ? 'hung.cm' : 'minh.nv') : (chance(0.7) ? 'quan.ph' : 'tuan.pq');
+        const approver = unit === '2246' ? (mg === 'thao.nt' ? 'thao.nt' : chance(0.7) ? 'hung.cm' : 'minh.nv') : (chance(0.7) ? 'quan.ph' : 'tuan.pq');
         let subI = 0, curData = states[0];
         c.snaps = [];
         seq.forEach((q, i) => {
           const start = D_(q.s, q), end = q.open ? null : D_(q.e, q), nx = seq[i + 1];
-          if (q.k === 'S1') { const o = mkSla(c, 'S1', start, ck1 || mg, end); c.sla.push(o); c.assignedBy = chance(0.85) && mg ? mg : (unit === '1000' ? 'minh.nv' : 'tuan.pq'); c.assignedAt = end || start; return; }
+          if (q.k === 'S1') { const o = mkSla(c, 'S1', start, ck1 || mg, end); c.sla.push(o); c.assignedBy = chance(0.85) && mg ? mg : (unit === '2246' ? 'minh.nv' : 'tuan.pq'); c.assignedAt = end || start; return; }
           if (q.k === 'S2' || q.k === 'S4') {
             c.sla.push(mkSla(c, q.k, start, officer, end));
             if (!q.open) { curData = states[Math.min(subI, states.length - 1)]; subI++; c.snaps.push({ at: dmy(end) + ' ' + hm(cif, end, 9), by: officer, data: clone(curData) }); }
@@ -9627,9 +9320,8 @@
     const maskName = (v, type) => type === 'DN' ? v : String(v || '').split(' ').map((w, i, a) => i === 0 || i === a.length - 1 ? w : w[0] + '*'.repeat(Math.max(1, w.length - 1))).join(' ');
     const maskText = v => v ? String(v).slice(0, 2) + '***' : '';
     function downloadCsv(lines, name) {
-      const csv = '﻿' + lines.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""').replace(/^([=+\-@])/, "'$1")}"`).join(',')).join('\r\n');
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-      a.download = name; a.click(); URL.revokeObjectURL(a.href);
+      const csv = '\ufeff' + lines.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""').replace(/^([=+\-@])/, "'$1")}"`).join(',')).join('\r\n');
+      saveBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), name);
     }
     /* Hộp thoại xuất: hiện phạm vi, số dòng, mức thông tin cá nhân theo quyền */
     function exportDialog(what, n, run) {
@@ -9892,7 +9584,7 @@
       const curLang = AUTH.lang || LANG;
       return `<div class="auth-top">
         <div class="auth-brand">
-          <img src="images/logo/logo.v2-96.webp" alt="Logo THN" width="44" height="44">
+          <img src="../images/logo/logo.v2-96.webp" alt="Logo THN" width="44" height="44">
           <div><div class="auth-title">THN Phase 1</div><div class="auth-sub">Quản lý thông tin thu hồi nợ</div></div>
         </div>
         <div class="auth-lang" role="group" aria-label="Ngôn ngữ">
@@ -10124,7 +9816,7 @@
     function authDemoBoxHtml() {
       return `${authDemoMailboxHtml()}<details class="auth-demo" data-demo="hint">
         <summary data-demo="hint-toggle">Trình diễn: tài khoản mẫu</summary>
-        <p class="mut">Mật khẩu mẫu: <code>${AUTH_DEMO_PW}</code> · Email dạng <code>&lt;mã&gt;@thn.example</code> (ví dụ <code>hung.cm@thn.example</code>, <code>nghia.dt02@thn.example</code>).</p>
+        <p class="mut">Mật khẩu mẫu: <code>${AUTH_DEMO_PW}</code> · Maker: <code>do.nk@eximbank.com.vn</code>; Hội sở: <code>&lt;mã&gt;@thn.example</code>.</p>
       </details>`;
     }
     /* =========================================================
@@ -10133,7 +9825,7 @@
     const STEPUP_TTL = 10 * 60 * 1000;
 
     function piiMasked(c) {
-      return !c || AUTH.reveal !== c.cif;
+      return !c;   /* hồ sơ thực tế (demo): không hỏi mật khẩu */
     }
 
     function pii(c, key, value) {
@@ -10339,6 +10031,7 @@
     }
 
     function idleBarHtml(c, editable) {
+      return '';
       const nowMs = authNow();
       const sRem = SESSION_MAX_MS - (nowMs - AUTH.loginAt);
       let out = '';
@@ -10491,7 +10184,7 @@
     }
 
     function authTick() {
-      if (AUTH.screen || AUTH.locked) return;
+      return;
       const nowMs = authNow();
       if (nowMs - AUTH.loginAt >= SESSION_MAX_MS) {
         authLock('session8h');
@@ -10762,8 +10455,8 @@
     function downloadUserSampleCsv() {
       const lines = [
         USER_CSV_COLS,
-        ['ck1.mau@thn.example', 'Nguyễn Văn Mẫu CK1', '1000', 'CHECKER1;EXPORT', 'ALL', ''],
-        ['mk.mau@thn.example', 'Trần Thị Mẫu Maker', '1000', 'MAKER', 'KHCN', 'ck1.mau@thn.example']
+        ['ck1.mau@thn.example', 'Nguyễn Văn Mẫu CK1', '2246', 'CHECKER1;EXPORT', 'ALL', ''],
+        ['mk.mau@thn.example', 'Trần Thị Mẫu Maker', '2246', 'MAKER', 'KHCN', 'ck1.mau@thn.example']
       ];
       downloadCsv(lines, 'THN_import_user_mau.csv');
     }
@@ -11325,6 +11018,7 @@
       }
       if (t.dataset.nav) { VIEW.page = t.dataset.nav; VIEW.showErr = false; render(); window.scrollTo(0, 0); return; }
       if (t.id === 'resetBtn') {
+        if (isReal()) { confirmClear(); return; }
         modal(`<h2>Đặt lại dữ liệu?</h2><p style="margin:0">${isDirty() ? 'Mọi thao tác bạn đã thực hiện (hồ sơ, phê duyệt, thiết lập…) sẽ mất và dữ liệu quay về trạng thái ban đầu.' : 'Dữ liệu sẽ được nạp lại về trạng thái ban đầu.'}</p>`,
           () => busy('Đang đặt lại dữ liệu…', () => { DB = seed(); seedV116(DB); runSlaJob(true); USERS.forEach(u => delete u.inactive); DIRTY = false; switchUser(ME.id); render(); toast('Đã đặt lại dữ liệu.'); }), 'Đặt lại');
         return;
@@ -11343,9 +11037,9 @@
       if (t.dataset.delts) { const c = getC(VIEW.cif); c.data.tsbd.splice(+t.dataset.delts, 1); render(); return; }
       if (t.dataset.act) {
         const c = getC(VIEW.cif), a = t.dataset.act;
-        if (a === 'save') { doSave(c); render(); }
+        if (a === 'save') { doSave(c); render(); offerFile(c, 'nhap'); }
         if (a === 'fill') { const n = fillSample(c); toast(n ? `Đã điền mẫu ${n} trường còn trống.` : 'Không còn trường trống để điền.'); render(); }
-        if (a === 'submit') { if (doSubmit(c)) { toast('Đã chuyển duyệt.'); VIEW.showErr = false; render(); } }
+        if (a === 'submit') { const sent = doSubmit(c); if (sent) { toast('Đã chuyển duyệt.'); VIEW.showErr = false; render(); } offerFile(c, sent ? 'chuyenduyet' : 'chuagui'); }
         if (a === 'approve') { if (doApprove(c)) { toast('Đã phê duyệt, tạo version ' + c.versions.length + '.'); render(); } }
         if (a === 'return') returnModal([c]);
         if (a === 'accept') { doAccept(c); toast('Đã tiếp nhận, giữ người xử lý ' + c.officer + '.'); render(); }
@@ -11361,11 +11055,13 @@
         if (a === 'export') { exportCsv(); return; }
         if (a === 'submit') {
           let ok = 0, bad = [];
+          const mine = list.filter(c => inScope(ME, c));
           list.forEach(c => {
             if (!can.submit(ME, c)) return bad.push(`${c.cif}: không ở trạng thái / phạm vi được chuyển duyệt`);
             if (validate(c).errs.length) return bad.push(`${c.cif}: còn trường bắt buộc`); doSubmit(c); ok++;
           });
           toast(`Chuyển duyệt: ${ok} thành công, ${bad.length} lỗi.`, bad.length > 0); bad.slice(0, 4).forEach(m => toast(m, true)); VIEW.sel.clear(); render();
+          if (mine.length) offerFile(mine, ok === mine.length ? 'chuyenduyet' : 'chuagui');
         }
         if (a === 'approve') {
           let ok = 0, bad = [];
@@ -11415,16 +11111,200 @@
       }
     });
 
-    DB = seed(); seedV116(DB); runSlaJob(true);
+    /* ===== v1.18.0: lưu file hồ sơ (.xlsx / CSV), nạp hồ sơ thực tế, giữ dữ liệu trên máy ===== */
+    function hoSoRows(c, masked) {
+      const cif = masked ? maskCif(c.cif) : c.cif, name = masked ? maskName(c.name, c.type) : c.name;
+      const lines = [['Màn hình', 'Nhóm thông tin', 'Trường', 'Giá trị']];
+      const G = (l, v) => lines.push(['Thông tin chung', '', l, v]);
+      G('Số CIF', cif); G('Tên khách hàng', name); G('Đơn vị', UNITS[c.unit]?.name || c.unit); G('Tổng dư nợ', fmt(c.debt));
+      if (isN1(c)) {
+        const n = c.data.n1;
+        n1Walk(c, (sc, s, f, o, p) => {
+          let v = f.t === 'computed' ? f.calc(n, o) : o[f.k];
+          if (masked && N1_PII.includes(f.k) && !(f.k === 'ho_ten' && c.type === 'DN')) v = f.k === 'cif' ? maskCif(v) : f.k === 'ho_ten' || f.k === 'ten' ? maskName(v, 'CN') : maskText(v);
+          const idx = p.match(/^n1\.\w+\.(\d+)\./);
+          lines.push([sc.title, s.repeat ? s.item(+idx[1], o) : s.title, f.l, v == null ? '' : f.pct ? fmtNum(v, 2) + '%' : f.t === 'date' || f.t === 'file' ? fmtVal(f, v) : Array.isArray(v) ? v.join('; ') : v]);
+        });
+      } else {
+        const d = c.data, x = ctx(c);
+        FORM.filter(s => !s.src && (!s.visible || s.visible(d, x))).forEach(s => {
+          const put = (o, grp) => s.fields.filter(f => !f.visible || f.visible(o, x)).forEach(f =>
+            lines.push([s.title, grp, f.l, fmtVal(f, f.t === 'src' ? f.get(c) : f.t === 'computed' ? f.calc(o) : o[f.k])]));
+          if (s.repeat) (d.tsbd || []).forEach((it, i) => put(it, `Tài sản ${i + 1}: ${it.desc || ''}`)); else put(d, '');
+        });
+      }
+      lines.push([], [`KH ${cif} – trạng thái ${stLabel(c)} – người lập ${c.officer || '—'} – người xuất ${ME.id} – ${now()} – ${masked ? 'đã che thông tin cá nhân' : 'đầy đủ thông tin cá nhân'} – ${APP.name} v${APP.version}`]);
+      return lines;
+    }
+    /* .xlsx tối giản: zip không nén + XML, mọi ô là chuỗi (giữ số 0 đầu, không chạy công thức) */
+    const CRC_T = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+    const crc32 = b => (b.reduce((c, x) => CRC_T[(c ^ x) & 255] ^ (c >>> 8), 0xFFFFFFFF) ^ 0xFFFFFFFF) >>> 0;
+    function zipStore(files, type) {
+      const enc = new TextEncoder(), parts = [], dir = []; let off = 0;
+      const rec = (len, fields) => { const b = new Uint8Array(len), v = new DataView(b.buffer); fields.forEach(([at, val, size]) => size === 4 ? v.setUint32(at, val, true) : v.setUint16(at, val, true)); return b; };
+      for (const [name, text] of files) {
+        const nm = enc.encode(name), data = enc.encode(text), crc = crc32(data);
+        parts.push(rec(30, [[0, 0x04034b50, 4], [4, 20], [6, 0x0800], [12, 0x21], [14, crc, 4], [18, data.length, 4], [22, data.length, 4], [26, nm.length]]), nm, data);
+        dir.push(rec(46, [[0, 0x02014b50, 4], [4, 20], [6, 20], [8, 0x0800], [14, 0x21], [16, crc, 4], [20, data.length, 4], [24, data.length, 4], [28, nm.length], [42, off, 4]]), nm);
+        off += 30 + nm.length + data.length;
+      }
+      const size = dir.reduce((a, b) => a + b.length, 0);
+      return new Blob([...parts, ...dir, rec(22, [[0, 0x06054b50, 4], [8, files.length], [10, files.length], [12, size, 4], [16, off, 4]])], { type });
+    }
+    function xlsxBlob(rows) {
+      const x = v => String(v ?? '').replace(/[^\t\n\r\x20-퟿-�\u{10000}-\u{10FFFF}]/gu, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const sheet = rows.map((r, i) => `<row r="${i + 1}">${r.map((v, j) => `<c r="${String.fromCharCode(65 + j)}${i + 1}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`).join('')}</row>`).join('');
+      const H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', PKG = 'http://schemas.openxmlformats.org/package/2006', DOC = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', ML = 'application/vnd.openxmlformats-officedocument.spreadsheetml';
+      return zipStore([
+        ['[Content_Types].xml', `${H}<Types xmlns="${PKG}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${ML}.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${ML}.worksheet+xml"/></Types>`],
+        ['_rels/.rels', `${H}<Relationships xmlns="${PKG}/relationships"><Relationship Id="rId1" Type="${DOC}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+        ['xl/workbook.xml', `${H}<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${DOC}"><sheets><sheet name="Ho so" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+        ['xl/_rels/workbook.xml.rels', `${H}<Relationships xmlns="${PKG}/relationships"><Relationship Id="rId1" Type="${DOC}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`],
+        ['xl/worksheets/sheet1.xml', `${H}<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="2" width="30" customWidth="1"/><col min="3" max="3" width="48" customWidth="1"/><col min="4" max="4" width="60" customWidth="1"/></cols><sheetData>${sheet}</sheetData></worksheet>`]
+      ], `${ML}.sheet`);
+    }
+    /* Bấm Lưu nháp / Gửi duyệt LUÔN tải .xlsx (kể cả khi chưa gửi được, hoặc không có quyền xuất – khi đó che thông tin) */
+    function offerFile(list, kind) {
+      list = [].concat(list);
+      const masked = () => false, d = new Date(), p = n => String(n).padStart(2, '0');
+      const c0 = list[0], who = list.length > 1 ? `${list.length}hoso` : masked(c0) ? maskCif(c0.cif).replace(/\*/g, 'x') : c0.cif;
+      const base = `THN_${who}_${kind}_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
+      const rows = () => list.flatMap((c, i) => [...(i ? [[]] : []), ...hoSoRows(c, masked(c))]);
+      const save = ext => ext === 'csv' ? downloadCsv(rows(), `${base}.csv`) : saveBlob(xlsxBlob(rows()), `${base}.xlsx`);
+      save('xlsx');
+      list.forEach(c => log(`Lưu file hồ sơ · ${masked(c) ? 'che thông tin cá nhân' : 'đầy đủ thông tin cá nhân'}`, c.cif));
+      modal(`<h2>${kind === 'chuagui' ? 'Chưa gửi duyệt được – đã tạo file' : 'Đã tạo file'}</h2><p style="margin:0 0 10px;overflow-wrap:anywhere">${esc(base)}.xlsx<br><span class="mut">${kind === 'chuagui' ? 'File ghi lại thông tin hiện tại. Đóng hộp này để bổ sung trường còn thiếu. ' : ''}Điện thoại có thể hỏi xác nhận tải về. Nếu chưa thấy file, bấm "Lưu lại file".</span></p><button type="button" class="btn s" id="xCsv">Tải CSV</button>`,
+        () => { save('xlsx'); return false; }, 'Lưu lại file');
+      document.querySelector('#modalRoot [data-m=cancel]').textContent = 'Đóng';
+      document.getElementById('xCsv').onclick = () => save('csv');
+    }
+
+    /* ----- Hồ sơ thực tế: dán từ Excel, chỉ nằm trên máy người dùng (localStorage), không nằm trong mã nguồn ----- */
+    const REAL_KEY = 'thn.hoSoThucTe.v1';
+    const HS_COLS = { dvkd: 'Mã ĐVKD', dvkd_ql: 'Mã ĐVKD quản lý', khu_vuc: 'Khu vực', cif: 'Cif', name: 'Tên khách hàng', loai: 'Loại KH nội bộ', so_hd_cha: 'Số hợp đồng cha', loai_hd_cha: 'Loại Hợp đồng cha', nghiep_vu: 'Nghiệp vụ', loai_tien: 'Loại tiền_KW rút gọn', so_ku: 'Số khế ước', so_tien_gn: 'Số tiền giải ngân quy đổi', du_no: 'Dư nợ quy đổi', cap_de_xuat: 'Cấp đề xuất tín dụng', cap_phe_duyet: 'Cấp phê duyệt hồ sơ', ngay_gn: 'Ngày giải ngân', ngay_dh: 'Ngày đáo hạn', book: 'Phan loai book', rui_ro: 'Phan loai rui ro', tiem_an: 'Tiem an', no_xau: 'Phan loai no xau' };
+    const hsKey = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/\s+/g, ' ').trim();
+    const hsClean = s => String(s ?? '').replace(/[<>"`]/g, '').trim();
+    function parseMoney(s) {
+      const t = s.replace(/\s/g, '').replace(/[.,]\d{1,2}$/, '');
+      return /^(\d{1,3}([.,]\d{3})+|\d+)$/.test(t) ? Number(t.replace(/[.,]/g, '')) : null;
+    }
+    function parseHsDate(s) {
+      let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (m) return vnToIso(`${m[1]}/${m[2]}/${m[3]}`);
+      if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})/))) return vnToIso(`${m[3]}/${m[2]}/${m[1]}`);
+      m = s.match(/^([A-Za-z]{3})[a-z]*\.? (\d{1,2}), (\d{4})/);
+      const mo = m ? ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'].indexOf(m[1].toLowerCase()) + 1 : 0;
+      return mo ? vnToIso(`${m[2]}/${mo}/${m[3]}`) : null;
+    }
+    function parseHoSo(text) {
+      const lines = String(text).split(/\r?\n/).filter(l => l.trim());
+      const isHead = l => { const k = l.split('\t').map(hsKey); return k.includes('cif') && k.includes(hsKey(HS_COLS.name)); };
+      const heads = lines.filter(isHead), data = lines.filter(l => !isHead(l));
+      if (heads.length !== 1) return { error: 'Không thấy dòng tiêu đề (cần các cột Cif, Tên khách hàng…, ngăn cách bằng Tab như khi copy từ Excel).' };
+      if (data.length !== 1) return { error: `Cần đúng 1 dòng dữ liệu, đang có ${data.length}.` };
+      const names = heads[0].split('\t').map(hsKey), cells = data[0].split('\t');
+      const row = Object.fromEntries(Object.entries(HS_COLS).map(([k, l]) => { const i = names.indexOf(hsKey(l)); return [k, i < 0 ? '' : hsClean(cells[i])]; }));
+      const missing = ['dvkd', 'cif', 'name', 'so_ku', 'du_no', 'ngay_gn', 'ngay_dh', 'no_xau'].filter(k => !row[k]).map(k => HS_COLS[k]);
+      if (missing.length) return { error: 'Thiếu cột: ' + missing.join(', ') + '.' };
+      for (const k of ['dvkd', 'cif']) if (!/^\d+$/.test(row[k])) return { error: `Cột "${HS_COLS[k]}" phải là số.` };
+      for (const k of ['du_no', 'so_tien_gn']) { if (!row[k]) continue; row[k] = parseMoney(row[k]); if (row[k] == null) return { error: `Cột "${HS_COLS[k]}" không đọc được số tiền.` }; }
+      for (const k of ['ngay_gn', 'ngay_dh']) { row[k] = parseHsDate(row[k]); if (!row[k]) return { error: `Cột "${HS_COLS[k]}" không đọc được ngày (dd/mm/yyyy).` }; }
+      if (!/^non_npl/i.test(row.no_xau)) return { error: 'Hiện chỉ nạp được hồ sơ nợ thông thường (cột "Phan loai no xau" là Non_NPL).' };
+      row.type = !row.loai || hsKey(row.loai).includes('ca nhan') ? 'CN' : 'DN';
+      return { row };
+    }
+    const localToday = () => new Date().toLocaleDateString('sv');
+    function isReal() { return !!DB?.customers?.[0]?.real; }
+    function fillUserSel() {
+      const sel = document.getElementById('userSel');
+      sel.innerHTML = USERS.map(u => `<option value="${esc(u.id)}">${esc(u.id)} · ${ROLE_LABEL[u.role]} · ${u.unit === 'HO' ? 'Hội sở' : esc(UNITS[u.unit].name)}${u.segment !== 'ALL' ? ' · ' + u.segment : ''}</option>`).join('');
+      sel.value = ME.id;
+    }
+    function loadRealCase(r, who) {
+      const unit = r.dvkd, today = localToday(), batch = 'L-' + today.slice(0, 7), id = hsClean(who.email.split('@')[0]).toLowerCase();
+      UNITS[unit] = { name: hsClean(who.branch), region: r.khu_vuc || '—' };
+      const u = { id, name: hsClean(who.name), email: hsClean(who.email), pw: AUTH_DEMO_PW, role: 'MAKER', unit, level: 'OWN', segment: r.type, perms: ['EXPORT', 'EXPORT_PII'] };
+      USERS.splice(0, USERS.length, u, ...USERS.filter(x => x.unit === 'HO' && x.id !== id));
+      const c = {
+        cif: r.cif, name: r.name, type: r.type, unit, officer: id, debtGroup: 1, dpd: 0, debt: r.du_no, module: 'M3', archived: false, real: true,
+        giayTo: '', dienThoai: '', tsbdSrc: [], dcs: { step: '01_Chưa nộp đơn', date: '—', officer: id }, status: 'DRAFT', data: blankData([]), versions: [],
+        returnReason: '', submittedBy: '', lastEditor: '', claimedBy: '', sourceChanged: false, batch, alloc: [{ unit, from: dmy(today), to: null, visible: true }], lastEval: ''
+      };
+      const years = Math.round((new Date(r.ngay_dh) - new Date(r.ngay_gn)) / 31557600000);
+      const n = c.data.n1 = blankN1(c, [{ du_no: r.du_no, sp: '—', nam: years }]);
+      Object.assign(n, { nam_sinh: '', mst: '', ngay_qh: '', so_lan_cham: '', so_ngay_qh_max: '—', nhom_no_max: '—', gt_tsbd: '—' });
+      Object.assign(n.kv[0], {
+        so_tk: '—', san_pham: '—', thoi_gian: years + ' năm', ngay_gn: isoToVn(r.ngay_gn), ngay_tt: isoToVn(r.ngay_dh),
+        lich_tt: '—', nghia_vu: '—', an_han: '—', ht_ls: '—', goc_ky: '—', lai_ky: '—',
+        ...Object.fromEntries(['so_ku', 'so_hd_cha', 'loai_hd_cha', 'nghiep_vu', 'loai_tien', 'cap_de_xuat', 'cap_phe_duyet', 'book', 'rui_ro', 'tiem_an', 'no_xau', 'khu_vuc', 'dvkd_ql'].map(k => [k, r[k] || '—'])),
+        so_tien_gn: r.so_tien_gn === '' ? '—' : fmt(r.so_tien_gn) + ' đồng'
+      });
+      DB = {
+        customers: [c], settings: { ...DB.settings, slaDistribute: false }, prefs: {}, notif: [], log: [], piiLog: [], clock: today,
+        batches: [{ id: batch, asOf: dmy(today), status: 'APPLIED', maker: 'ho.maker', checker: 'ho.checker', stats: 'Lô khởi tạo: 1 KH', eff: today }]
+      };
+      ME = u;
+      slaOpen(c, 'S2', id);
+      log('Nạp hồ sơ thực tế', c.cif);
+    }
+    let REAL_SAVE_OK = true, REAL_OFF = false, REAL_T = 0;
+    function persistReal() {
+      if (REAL_OFF || !isReal()) return;
+      try { localStorage.setItem(REAL_KEY, JSON.stringify({ DB, USERS, UNITS, me: ME.id })); REAL_SAVE_OK = true; }
+      catch (e) { if (REAL_SAVE_OK) toast('Không lưu được dữ liệu trên máy (bộ nhớ đầy hoặc chế độ riêng tư). Hãy tải file để giữ lại.', true); REAL_SAVE_OK = false; }
+    }
+    function restoreReal() {
+      try {
+        const s = JSON.parse(localStorage.getItem(REAL_KEY));
+        if (!s) return false;
+        if (!s.DB.customers[0].real) return false;
+        DB = s.DB; USERS.splice(0, USERS.length, ...s.USERS); Object.assign(UNITS, s.UNITS); ME = USERS.find(u => u.id === s.me) || USERS[0]; DB.clock = localToday();
+        return true;
+      } catch (e) {
+        setTimeout(() => toast('Không đọc được dữ liệu đã lưu trên máy, đang hiện dữ liệu demo.', true), 800); return false;
+      }
+    }
+    function clearReal(reload = true) {
+      REAL_OFF = true; localStorage.removeItem(REAL_KEY);
+      if (reload) { ALLOW_UNLOAD = true; location.reload(); }
+    }
+    const confirmClear = () => modal('<h2>Xoá dữ liệu trên máy này?</h2><p style="margin:0">Hồ sơ thực tế và mọi thông tin đã nhập sẽ bị xoá, ứng dụng về dữ liệu demo. Hãy tải file trước nếu cần giữ.</p>', () => clearReal(), 'Xoá dữ liệu');
+    const realSettingsHtml = () => `<div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--line)"><b>Hồ sơ thực tế</b>
+      <p class="mut">Dữ liệu chỉ lưu trên máy này, không mã hoá. Demo xong hãy xoá.</p>
+      <div class="bar"><button type="button" class="btn s sm" data-real="import">Nạp hồ sơ thực tế</button>${isReal() ? '<button type="button" class="btn r sm" data-real="clear">Xoá dữ liệu trên máy này</button>' : ''}</div></div>`;
+    function realImportDialog() {
+      const f = (id, label, attrs = '') => `<label class="f req"><span>${label}</span><input id="${id}" autocomplete="off" ${attrs}></label>`;
+      modal(`<h2>Nạp hồ sơ thực tế</h2><p class="mut">Dán dòng tiêu đề và 1 dòng dữ liệu copy từ Excel. ${isReal() ? 'Hồ sơ đang có trên máy sẽ bị thay.' : 'Dữ liệu demo sẽ được thay bằng hồ sơ này.'}</p>
+        <label class="f req"><span>Dữ liệu từ Excel</span><textarea id="hsText" rows="5"></textarea></label>
+        ${f('hsName', 'Họ tên cán bộ')}${f('hsEmail', 'Email cán bộ', 'type="email" autocapitalize="none"')}${f('hsBranch', 'Tên chi nhánh / phòng giao dịch')}`, root => {
+        const val = id => root.querySelector('#' + id).value.trim();
+        const p = parseHoSo(root.querySelector('#hsText').value);
+        const err = p.error || (!val('hsName') ? 'Nhập họ tên cán bộ.' : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('hsEmail')) ? 'Email không hợp lệ.' : !val('hsBranch') ? 'Nhập tên chi nhánh.' : '');
+        if (err) { toast(err, true); return false; }
+        loadRealCase(p.row, { name: val('hsName'), email: val('hsEmail'), branch: val('hsBranch') });
+        persistReal(); fillUserSel();
+        VIEW = { page: 'home', tab: 'normal', cif: null, filters: {}, sel: new Set() }; DOCK.open = false; render(); window.scrollTo(0, 0);
+        if (REAL_SAVE_OK) toast('Đã nạp hồ sơ, dữ liệu được lưu trên máy này.');
+      }, 'Nạp');
+    }
+    document.addEventListener('click', e => {
+      const b = e.target.closest && e.target.closest('[data-real]'); if (!b) return;
+      b.dataset.real === 'import' ? realImportDialog() : confirmClear();
+    });
+    /* Lưu sau mọi thao tác, và khi trang bị ẩn (điện thoại có thể đóng tab bất cứ lúc nào) */
+    ['change', 'click'].forEach(ev => document.addEventListener(ev, () => { clearTimeout(REAL_T); REAL_T = setTimeout(persistReal, 0); }, true));
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && isReal()) { document.activeElement?.blur?.(); persistReal(); } });
+    window.addEventListener('pagehide', persistReal);
+
+    if (!restoreReal()) { DB = seed(); seedV116(DB); runSlaJob(true); }
     // Khởi tạo bộ chọn người dùng
-    document.getElementById('userSel').innerHTML = USERS.map(u =>
-      `<option value="${u.id}">${u.id} · ${ROLE_LABEL[u.role]} · ${u.unit === 'HO' ? 'Hội sở' : UNITS[u.unit].name}${u.segment !== 'ALL' ? ' · ' + u.segment : ''}</option>`).join('');
+    fillUserSel();
     render();
 
     /* ===== Xác nhận khi tải lại / đóng trang, màn hình chờ ===== */
     /* Dữ liệu chỉ nằm trong bộ nhớ: coi là "đã thay đổi" khi nhật ký có thêm dòng sau lúc khởi tạo hoặc có sửa trường dữ liệu */
     let DIRTY = false;
-    function isDirty() { return DIRTY || DB.log.length > 1; }
+    function isDirty() { return isReal() ? !REAL_SAVE_OK : DIRTY || DB.log.length > 1; }
     document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.path) DIRTY = true; }, true);
     let ALLOW_UNLOAD = false;
     window.addEventListener('beforeunload', e => { if (!ALLOW_UNLOAD && isDirty()) { e.preventDefault(); e.returnValue = ''; } });
