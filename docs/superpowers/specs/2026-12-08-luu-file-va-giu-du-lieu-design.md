@@ -19,10 +19,12 @@ Demo một hồ sơ thực tế trên điện thoại (iPhone, Android) khi hệ
 ## Bổ sung sau khi duyệt (08/12/2026)
 Hồ sơ thực tế không hỏi mật khẩu để xem đầy đủ và không khoá màn hình khi để lâu (yêu cầu cho việc demo). Dữ liệu demo giữ nguyên.
 
-Quy định lưu file (thay mục 3): Lưu nháp chỉ hiện nút **Lưu file**, không tự tải. Gửi duyệt thành công mới tự tải; không hợp lệ thì chỉ báo lỗi. User không có quyền xuất nhận file che thông tin cá nhân. iPhone / iPad lưu qua bảng Chia sẻ.
+Quy định lưu file (thay mục 3 và mục tiêu 1): bỏ nút Lưu nháp / Lưu. Chỉ Gửi duyệt thành công mới tạo file và tự tải; không hợp lệ thì chỉ báo lỗi, không có hộp thoại. User không có quyền xuất nhận file che thông tin cá nhân. iPhone / iPad lưu qua bảng Chia sẻ.
 
 ## Điều không được xảy ra
 Dữ liệu thật của khách hàng hoặc cán bộ nằm trong mã nguồn, tài liệu hay lịch sử git. Repo là public.
+
+Giữ dữ liệu (thay mục 2): cả dữ liệu demo lẫn hồ sơ thực tế đều lưu trên máy; tải lại hay mở tab mới đều thấy bản mới nhất, các tab đang mở tự đồng bộ, tab cũ không ghi đè. Dữ liệu demo bị bỏ khi lên phiên bản mới.
 
 ## Cách làm đã cân nhắc
 | Cách | Được | Mất |

@@ -5571,7 +5571,7 @@
     const APP = { name: 'THN Phase 1 – Mô phỏng M3', version: '1.18.0', build: '2026-12-08', docs: 'Luồng nghiệp vụ v1.1 · HLD v1.17 · SAD v0.29 · UI-NHOM1' };
     const CHANGELOG = [
       { v: '1.18.0', d: '08/12/2026', items: [
-        'Lưu nháp / Gửi duyệt tự tạo file Excel (.xlsx), có nút Lưu lại file và Tải CSV (dùng được trên điện thoại)',
+        'Gửi duyệt thành công tự tạo file Excel (.xlsx), có nút Lưu lại file và Tải CSV; bỏ nút Lưu nháp (iPhone lưu qua bảng Chia sẻ)',
         'Thiết lập → Nạp hồ sơ thực tế: dán 1 dòng từ Excel; thông tin đã nhập được giữ trên máy và tự nạp lại khi mở lại'] },
       { v: '1.17.9', d: '07/12/2026', items: [
         'Đăng nhập bằng email và mật khẩu nội bộ: khoá tạm sau 5 lần sai, CAPTCHA sau 3 lần sai, đổi mật khẩu bắt buộc cho mật khẩu tạm (hết hạn 24 giờ, không dùng mật khẩu phổ biến), quên mật khẩu gửi email giới hạn 3 lần/giờ (kèm Hộp thư giả lập để trình diễn)',
@@ -5750,7 +5750,7 @@
 
     function seed() {
       const c = {
-        cif: '121882618', name: 'LUU MINH HUNG', type: 'CN', unit: '2246', officer: 'do.nk',debtGroup: 1, dpd: 0, debt: 1200000000, module: 'THN demo', archived: false,
+        cif: '121882618', name: 'LUU MINH HUNG', type: 'CN', unit: '2246', officer: 'do.nk',debtGroup: 1, dpd: 0, debt: 1200000000, module: 'THN demo', archived: false, real: true,   /* giữ dữ liệu đã nhập trên máy */
         giayTo: '', dienThoai: '', tsbdSrc: [], dcs: { step: '01_Chưa nộp đơn', date: '—', officer: 'do.nk' }, status: 'DRAFT', data: blankData([]), versions: [],
         returnReason: '', submittedBy: '', lastEditor: '', claimedBy: '', sourceChanged: false, batch: 'L-2026-11',
         alloc: [{ unit: '2246', from: '01/11/2026', to: null, visible: true }], lastEval: ''
@@ -6075,11 +6075,6 @@
       /* vuốt lên thì không tính là chạm mở hồ sơ */
       document.addEventListener('click', e => { const nb = e.target.closest && e.target.closest('#nbanner .nb'); if (nb && nb.dataset.swiped) { e.stopPropagation(); e.preventDefault(); } }, true); }
     function getC(cif) { return DB.customers.find(c => c.cif === cif); }
-
-    function doSave(c, silent) {
-      c.lastEditor = ME.id; log('Lưu thông tin chỉnh sửa', c.cif);
-      if (!silent) toast('Đã lưu nháp.');
-    }
 
     /* ===== Thông báo trong ứng dụng (Phase 1). Kênh Teams 1:1 là phase sau ===== */
     function notify(to, type, c, text) {
@@ -7123,7 +7118,6 @@
       const B = (cls, act, label, extra = '') => `<button class="btn ${cls}" data-act="${act}" ${extra}>${label}</button>`;
       if (can.edit(ME, c) && (typeof piiMasked !== 'function' || !piiMasked(c))) {
         M.push(B('ghost', 'fill', '⚡ Điền mẫu', 'title="Điền giá trị hợp lệ vào các trường còn trống"'));
-        S.push(B('s', 'save', n1 ? 'Lưu nháp' : 'Lưu'));
         P.push(B('', 'submit', n1 ? 'Gửi duyệt' : 'Chuyển duyệt'));
       }
       if (can.newUpdate(ME, c)) P.push(B('', 'newupdate', 'Cập nhật mới', 'title="Tạo bản nháp mới từ version đã duyệt"'));
@@ -8813,7 +8807,12 @@
       const x = out.length; out += `xref\n0 ${obj.length + 1}\n0000000000 65535 f \n${off.map(n => String(n).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${obj.length + 1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;
       return new Blob([out], { type: 'application/pdf' });
     }
-    function saveBlob(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 60000); }   /* iPhone: chờ người dùng xác nhận tải */
+    function isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+    /* iPhone / iPad hay mở file blob: ra xem thay vì tải: dùng bảng Chia sẻ (Lưu vào Tệp). Người dùng đóng bảng thì thôi */
+    function saveBlob(blob, name) {
+      const file = new File([blob], name, { type: blob.type });
+      if (isIOS() && navigator.canShare?.({ files: [file] })) { navigator.share({ files: [file] }).catch(() => { }); return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 60000); }   /* iPhone: chờ người dùng xác nhận tải */
     function downloadFile(c, id) {
       const x = findFile(c, id); if (!x) return;
       log(`Tải tệp ${x.name}`, c.cif); toast(`Đã tải ${x.name}. Lượt tải được ghi nhật ký.`);
@@ -11037,9 +11036,8 @@
       if (t.dataset.delts) { const c = getC(VIEW.cif); c.data.tsbd.splice(+t.dataset.delts, 1); render(); return; }
       if (t.dataset.act) {
         const c = getC(VIEW.cif), a = t.dataset.act;
-        if (a === 'save') { doSave(c); render(); offerFile(c, 'nhap'); }
         if (a === 'fill') { const n = fillSample(c); toast(n ? `Đã điền mẫu ${n} trường còn trống.` : 'Không còn trường trống để điền.'); render(); }
-        if (a === 'submit') { const sent = doSubmit(c); if (sent) { toast('Đã chuyển duyệt.'); VIEW.showErr = false; render(); } offerFile(c, sent ? 'chuyenduyet' : 'chuagui'); }
+        if (a === 'submit') { if (doSubmit(c)) { toast('Đã chuyển duyệt.'); VIEW.showErr = false; render(); offerFile(c); } }
         if (a === 'approve') { if (doApprove(c)) { toast('Đã phê duyệt, tạo version ' + c.versions.length + '.'); render(); } }
         if (a === 'return') returnModal([c]);
         if (a === 'accept') { doAccept(c); toast('Đã tiếp nhận, giữ người xử lý ' + c.officer + '.'); render(); }
@@ -11055,13 +11053,13 @@
         if (a === 'export') { exportCsv(); return; }
         if (a === 'submit') {
           let ok = 0, bad = [];
-          const mine = list.filter(c => inScope(ME, c));
+          const sent = [];
           list.forEach(c => {
             if (!can.submit(ME, c)) return bad.push(`${c.cif}: không ở trạng thái / phạm vi được chuyển duyệt`);
-            if (validate(c).errs.length) return bad.push(`${c.cif}: còn trường bắt buộc`); doSubmit(c); ok++;
+            if (validate(c).errs.length) return bad.push(`${c.cif}: còn trường bắt buộc`); if (doSubmit(c)) { ok++; sent.push(c); }
           });
           toast(`Chuyển duyệt: ${ok} thành công, ${bad.length} lỗi.`, bad.length > 0); bad.slice(0, 4).forEach(m => toast(m, true)); VIEW.sel.clear(); render();
-          if (mine.length) offerFile(mine, ok === mine.length ? 'chuyenduyet' : 'chuagui');
+          if (sent.length) offerFile(sent);
         }
         if (a === 'approve') {
           let ok = 0, bad = [];
@@ -11163,17 +11161,17 @@
         ['xl/worksheets/sheet1.xml', `${H}<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="2" width="30" customWidth="1"/><col min="3" max="3" width="48" customWidth="1"/><col min="4" max="4" width="60" customWidth="1"/></cols><sheetData>${sheet}</sheetData></worksheet>`]
       ], `${ML}.sheet`);
     }
-    /* Bấm Lưu nháp / Gửi duyệt LUÔN tải .xlsx (kể cả khi chưa gửi được, hoặc không có quyền xuất – khi đó che thông tin) */
-    function offerFile(list, kind) {
+    /* Chỉ gọi sau khi chuyển duyệt thành công: tự tải .xlsx. User không có quyền xuất nhận file đã che. */
+    function offerFile(list) {
       list = [].concat(list);
       const masked = () => false, d = new Date(), p = n => String(n).padStart(2, '0');
       const c0 = list[0], who = list.length > 1 ? `${list.length}hoso` : masked(c0) ? maskCif(c0.cif).replace(/\*/g, 'x') : c0.cif;
-      const base = `THN_${who}_${kind}_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
+      const base = `THN_${who}_chuyenduyet_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
       const rows = () => list.flatMap((c, i) => [...(i ? [[]] : []), ...hoSoRows(c, masked(c))]);
       const save = ext => ext === 'csv' ? downloadCsv(rows(), `${base}.csv`) : saveBlob(xlsxBlob(rows()), `${base}.xlsx`);
       save('xlsx');
       list.forEach(c => log(`Lưu file hồ sơ · ${masked(c) ? 'che thông tin cá nhân' : 'đầy đủ thông tin cá nhân'}`, c.cif));
-      modal(`<h2>${kind === 'chuagui' ? 'Chưa gửi duyệt được – đã tạo file' : 'Đã tạo file'}</h2><p style="margin:0 0 10px;overflow-wrap:anywhere">${esc(base)}.xlsx<br><span class="mut">${kind === 'chuagui' ? 'File ghi lại thông tin hiện tại. Đóng hộp này để bổ sung trường còn thiếu. ' : ''}Điện thoại có thể hỏi xác nhận tải về. Nếu chưa thấy file, bấm "Lưu lại file".</span></p><button type="button" class="btn s" id="xCsv">Tải CSV</button>`,
+      modal(`<h2>Đã chuyển duyệt – đã tạo file</h2><p style="margin:0 0 10px;overflow-wrap:anywhere">${esc(base)}.xlsx<br><span class="mut">${isIOS() ? 'Trên iPhone: chọn "Lưu vào Tệp" trong bảng Chia sẻ. ' : ''}Nếu chưa thấy file, bấm "Lưu lại file".</span></p><button type="button" class="btn s" id="xCsv">Tải CSV</button>`,
         () => { save('xlsx'); return false; }, 'Lưu lại file');
       document.querySelector('#modalRoot [data-m=cancel]').textContent = 'Đóng';
       document.getElementById('xCsv').onclick = () => save('csv');
